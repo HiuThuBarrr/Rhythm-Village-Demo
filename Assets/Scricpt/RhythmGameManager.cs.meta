@@ -1,0 +1,20 @@
+fileFormatVersion: 2
+guid: 69abf4b532f685748b8bcaeefe217707
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - existingChartJson: {instanceID: 0}
+  - musicSource: {instanceID: 0}
+  - notePrefab: {fileID: 739089777899246191, guid: fd2c3bcdbe701ad40a2d810b7f67bcdc, type: 3}
+  - hitLine: {instanceID: 0}
+  - judgmentText: {instanceID: 0}
+  - scoreText: {instanceID: 0}
+  - comboText: {instanceID: 0}
+  - opponentAvatar: {instanceID: 0}
+  - opponentDialogueText: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
