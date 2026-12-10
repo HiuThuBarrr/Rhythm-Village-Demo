@@ -1,0 +1,148 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Unity.Cinemachine;
+using TMPro;
+
+public class DialogueManager : MonoBehaviour
+{
+    public static DialogueManager Instance { get; private set; }
+
+    [Header("Camera & Player")]
+    [SerializeField] private CinemachineCamera dialogueCam;
+    [SerializeField] private PlayerMovement25D playerMovement;
+
+    [Header("UI Bảng Thoại")]
+    [SerializeField] private GameObject dialoguePanel;
+    [SerializeField] private TextMeshProUGUI txtNpcName;
+    [SerializeField] private TextMeshProUGUI txtContent;
+
+    [Header("Kết Nối Màn Chuẩn Bị Rhythm")]
+    [SerializeField] private PreRhythmController preRhythmController;
+
+    // Báo bận nếu đang thoại HOẶC đang mở bảng chuẩn bị vào nhạc
+    public bool IsBusy => isTalking || (preRhythmController != null && preRhythmController.IsOpen);
+
+    private Transform focusPoint;
+    private Queue<string> sentences = new Queue<string>();
+    private NPCData currentNpcData;
+    private bool openPreRhythmAfterDialogue = false;
+    private bool isTalking = false;
+    private int dialogueStartFrame = -1;
+
+    private void Awake()
+    {
+        Instance = this;
+        if (dialoguePanel != null) dialoguePanel.SetActive(false);
+        focusPoint = new GameObject("DialogueFocusPoint").transform;
+    }
+
+    public void StartNPCDialogue(NPCData npcData, Transform npcTransform, bool isBeforeBattle)
+    {
+        if (npcData == null) return;
+
+        currentNpcData = npcData;
+        openPreRhythmAfterDialogue = isBeforeBattle;
+        string[] lines = isBeforeBattle ? npcData.dialogueBefore : npcData.dialogueAfter;
+
+        // Nếu chưa soạn thoại trước trận mà có bài hát -> mở thẳng bảng PreRhythm
+        if (lines == null || lines.Length == 0)
+        {
+            FocusCameraOnPair(npcTransform);
+            if (isBeforeBattle && preRhythmController != null)
+                preRhythmController.OpenPanel(npcData);
+            else
+                ReturnControlToPlayer();
+            return;
+        }
+
+        isTalking = true;
+        dialogueStartFrame = Time.frameCount; // Chặn lỗi skip câu 0 trong cùng 1 frame bấm E
+
+        FocusCameraOnPair(npcTransform);
+
+        if (txtNpcName != null) txtNpcName.text = npcData.name;
+        sentences.Clear();
+        foreach (string line in lines)
+        {
+            sentences.Enqueue(line);
+        }
+
+        if (dialoguePanel != null) dialoguePanel.SetActive(true);
+        DisplayNextSentence();
+    }
+
+    private void FocusCameraOnPair(Transform npcTransform)
+    {
+        if (playerMovement != null)
+        {
+            playerMovement.canMove = false;
+            Vector3 lookDir = npcTransform.position - playerMovement.transform.position;
+            lookDir.y = 0f;
+            if (lookDir != Vector3.zero)
+                playerMovement.transform.rotation = Quaternion.LookRotation(lookDir);
+
+            focusPoint.position = (playerMovement.transform.position + npcTransform.position) / 2f;
+        }
+        else
+        {
+            focusPoint.position = npcTransform.position;
+        }
+
+        if (dialogueCam != null)
+        {
+            var target = dialogueCam.Target;
+            target.TrackingTarget = focusPoint;
+            target.CustomLookAtTarget = false;
+            dialogueCam.Target = target;
+            dialogueCam.Priority = 20;
+        }
+    }
+
+    private void Update()
+    {
+        if (!isTalking) return;
+        if (Time.frameCount == dialogueStartFrame) return;
+
+        bool nextPressed = (Keyboard.current != null && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame))
+                        || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame);
+
+        if (nextPressed)
+        {
+            DisplayNextSentence();
+        }
+    }
+
+    public void DisplayNextSentence()
+    {
+        if (sentences.Count == 0)
+        {
+            EndDialogue();
+            return;
+        }
+
+        if (txtContent != null) txtContent.text = sentences.Dequeue();
+    }
+
+    private void EndDialogue()
+    {
+        isTalking = false;
+        if (dialoguePanel != null) dialoguePanel.SetActive(false);
+
+        if (openPreRhythmAfterDialogue && preRhythmController != null)
+        {
+            // Giữ nguyên góc zoom camera và mở bảng thông tin bài hát
+            preRhythmController.OpenPanel(currentNpcData);
+        }
+        else
+        {
+            ReturnControlToPlayer();
+        }
+    }
+
+    public void ReturnControlToPlayer()
+    {
+        if (dialogueCam != null) dialogueCam.Priority = 0;
+        if (playerMovement != null) playerMovement.canMove = true;
+    }
+}
