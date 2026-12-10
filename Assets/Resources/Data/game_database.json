@@ -1,0 +1,70 @@
+{
+  "items": [
+    {
+      "id": "item_scarf",
+      "name": "Khăn Nhịp Điệu",
+      "category": "Accessory",
+      "description": "Khăn len màu cam từ Bob. Một giai điệu ấm áp cho chuyến đi.",
+      "sourceText": "Nhận từ: Giai điệu đầu làng",
+      "icon": "item_scarf"
+    }
+  ],
+  "quests": [
+    {
+      "id": "quest_001",
+      "name": "Giai Điệu Đầu Làng",
+      "description": "Tìm Bob ở cổng làng để học nhịp điệu cơ bản.",
+      "targetNpcId": "npc_bob",
+      "mapLocationId": "loc_gate",
+      "nextQuestId": "quest_002"
+    },
+    {
+      "id": "quest_002",
+      "name": "Đồi Cối Xay Gió",
+      "description": "Tìm MJ ở phía đông ngôi làng. Một giai điệu mới đang chờ bạn.",
+      "targetNpcId": "npc_mj",
+      "mapLocationId": "loc_windmill",
+      "nextQuestId": ""
+    }
+  ],
+  "mapLocations": [
+    {
+      "id": "loc_gate",
+      "name": "Đầu làng",
+      "requiredQuestId": "quest_001"
+    },
+    {
+      "id": "loc_windmill",
+      "name": "Đồi Cối Xay Gió",
+      "requiredQuestId": "quest_002"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "npc_bob",
+      "name": "Bác Chủ Nhà Trọ Bob",
+      "songId": "stage_01",
+      "linkedQuestId": "quest_001",
+      "dialogueBefore": [
+        "Chào lữ khách! Muốn đi sâu vào làng thì phải bắt được nhịp đã.",
+        "Thử hòa âm cùng ta một bản nhé?"
+      ],
+      "dialogueAfter": [
+        "Bạn đã làm rất tốt! Chiếc khăn này sẽ giữ ấm trên đường tới Đồi Cối Xay Gió."
+      ],
+      "rewardItemId": "item_scarf",
+      "unlockStoryText": "Đã mở khóa khu vực Đồi Cối Xay Gió!"
+    }
+  ],
+  "songs": [
+    {
+      "id": "stage_01",
+      "name": "Vũ Điệu Cổng Làng",
+      "artist": "Bob",
+      "bpm": 120,
+      "difficulty": "Normal",
+      "chartPath": "Data/Charts/stage_01",
+      "audioPath": "Audio/bgm_stage_01"
+    }
+  ]
+}
