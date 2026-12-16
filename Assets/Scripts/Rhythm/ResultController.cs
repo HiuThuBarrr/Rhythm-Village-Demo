@@ -5,10 +5,12 @@ using TMPro;
 
 public class ResultController : MonoBehaviour
 {
-    [Header("UI Tham Chiếu (Theo chuẩn đặt tên Prefab)")]
+    [Header("UI Thống Kê Điểm")]
     [SerializeField] private GameObject panelResult;
+    [SerializeField] private TextMeshProUGUI txtResultHeader;   // VD: "QUA MÀN!" hoặc "CHƯA ĐẠT YÊU CẦU"
     [SerializeField] private TextMeshProUGUI txtSongTitle;
     [SerializeField] private TextMeshProUGUI txtScore;
+    [SerializeField] private TextMeshProUGUI txtRequiredScore;  // VD: "Yêu cầu: 3,000"
     [SerializeField] private TextMeshProUGUI txtPerfect;
     [SerializeField] private TextMeshProUGUI txtGood;
     [SerializeField] private TextMeshProUGUI txtMiss;
@@ -17,7 +19,7 @@ public class ResultController : MonoBehaviour
     [Header("UI Phần Thưởng & Mở Khóa Cốt Truyện")]
     [SerializeField] private GameObject rewardContainer;
     [SerializeField] private Image imgReward;
-    [SerializeField] private TextMeshProUGUI txtRewardStatus; // VD: "MỚI MỞ KHÓA!" hoặc "ĐÃ SỞ HỮU"
+    [SerializeField] private TextMeshProUGUI txtRewardStatus;
     [SerializeField] private TextMeshProUGUI txtRewardName;
     [SerializeField] private TextMeshProUGUI txtStoryUnlock;
 
@@ -40,53 +42,83 @@ public class ResultController : MonoBehaviour
         SongData song = GameDatabase.GetSong(GameSession.SelectedSongId);
         NPCData npc = GameDatabase.GetNPC(GameSession.SelectedNpcId);
 
-        if (txtSongTitle != null)
-            txtSongTitle.text = song != null ? song.name : "Hoàn Thành Giai Điệu";
+        bool passed = GameSession.Score >= GameSession.MinScoreToPass;
+        GameSession.IsStagePassed = passed;
 
-        // 1. Đổ thống kê điểm số từ GameSession
-        if (txtScore != null) txtScore.text = GameSession.Score.ToString("D6");
+        if (txtSongTitle != null)
+        {
+            string diffLabel = GameSession.IsHardMode ? "[HARD]" : "[NORMAL]";
+            txtSongTitle.text = song != null ? $"{song.name} {diffLabel}" : "Kết Quả";
+        }
+
+        if (txtScore != null) txtScore.text = GameSession.Score.ToString("N0");
+        if (txtRequiredScore != null) txtRequiredScore.text = $"Điểm qua màn: {GameSession.MinScoreToPass:N0}";
         if (txtPerfect != null) txtPerfect.text = GameSession.Perfect.ToString();
         if (txtGood != null) txtGood.text = GameSession.Good.ToString();
         if (txtMiss != null) txtMiss.text = GameSession.Miss.ToString();
         if (txtMaxCombo != null) txtMaxCombo.text = GameSession.MaxCombo.ToString();
 
-        // 2. Xử lý mở khóa kỷ vật & lưu tiến trình (SaveManager tự chống nhận trùng khi Replay)
-        bool isFirstTimeUnlock = SaveManager.ProcessStageVictory(GameSession.SelectedNpcId, out ItemData newItem);
-
-        if (npc != null && !string.IsNullOrEmpty(npc.rewardItemId))
+        // TRƯỜNG HỢP 1: ĐẠT ĐIỂM TỐI THIỂU -> QUA MÀN & TRAO QUÀ
+        if (passed)
         {
-            ItemData displayItem = isFirstTimeUnlock ? newItem : GameDatabase.GetItem(npc.rewardItemId);
-
-            if (displayItem != null && rewardContainer != null)
+            if (txtResultHeader != null)
             {
-                rewardContainer.SetActive(true);
-                if (txtRewardName != null) txtRewardName.text = displayItem.name;
-                if (txtRewardStatus != null)
-                    txtRewardStatus.text = isFirstTimeUnlock ? "MỞ KHÓA KỶ VẬT MỚI!" : "KỶ VẬT ĐÃ SỞ HỮU";
+                txtResultHeader.text = "HOÀN THÀNH GIAI ĐIỆU!";
+                txtResultHeader.color = new Color(1f, 0.85f, 0.2f);
+            }
 
-                if (imgReward != null && !string.IsNullOrEmpty(displayItem.icon))
+            bool isFirstTimeUnlock = SaveManager.ProcessStageVictory(GameSession.SelectedNpcId, out ItemData newItem);
+
+            if (npc != null && !string.IsNullOrEmpty(npc.rewardItemId))
+            {
+                ItemData displayItem = isFirstTimeUnlock ? newItem : GameDatabase.GetItem(npc.rewardItemId);
+                if (displayItem != null && rewardContainer != null)
                 {
-                    Sprite iconSprite = Resources.Load<Sprite>($"Icons/{displayItem.icon}");
-                    if (iconSprite != null) imgReward.sprite = iconSprite;
+                    rewardContainer.SetActive(true);
+                    if (txtRewardName != null) txtRewardName.text = displayItem.name;
+                    if (txtRewardStatus != null)
+                        txtRewardStatus.text = isFirstTimeUnlock ? "MỞ KHÓA KỶ VẬT MỚI!" : "KỶ VẬT ĐÃ SỞ HỮU";
+
+                    if (imgReward != null && !string.IsNullOrEmpty(displayItem.icon))
+                    {
+                        Sprite iconSprite = Resources.Load<Sprite>($"Icons/{displayItem.icon}");
+                        if (iconSprite != null) imgReward.sprite = iconSprite;
+                    }
+                }
+            }
+            else if (rewardContainer != null)
+            {
+                rewardContainer.SetActive(false);
+            }
+
+            if (txtStoryUnlock != null)
+            {
+                if (isFirstTimeUnlock && npc != null && !string.IsNullOrEmpty(npc.unlockStoryText))
+                {
+                    txtStoryUnlock.gameObject.SetActive(true);
+                    txtStoryUnlock.text = npc.unlockStoryText;
+                }
+                else
+                {
+                    txtStoryUnlock.gameObject.SetActive(false);
                 }
             }
         }
-        else if (rewardContainer != null)
+        // TRƯỜNG HỢP 2: CHƯA ĐỦ ĐIỂM -> RỚT MÀN, KHÔNG TRAO QUÀ
+        else
         {
-            rewardContainer.SetActive(false);
-        }
+            if (txtResultHeader != null)
+            {
+                txtResultHeader.text = "CHƯA ĐẠT ĐIỂM TỐI THIỂU!";
+                txtResultHeader.color = new Color(1f, 0.35f, 0.35f);
+            }
 
-        // 3. Hiển thị thông báo mở khóa cốt truyện tiếp theo (chỉ hiện rõ ở lần đầu hoàn thành)
-        if (txtStoryUnlock != null)
-        {
-            if (isFirstTimeUnlock && npc != null && !string.IsNullOrEmpty(npc.unlockStoryText))
+            if (rewardContainer != null) rewardContainer.SetActive(false);
+
+            if (txtStoryUnlock != null)
             {
                 txtStoryUnlock.gameObject.SetActive(true);
-                txtStoryUnlock.text = npc.unlockStoryText;
-            }
-            else
-            {
-                txtStoryUnlock.gameObject.SetActive(false);
+                txtStoryUnlock.text = $"Cần đạt tối thiểu {GameSession.MinScoreToPass:N0} điểm để chinh phục thử thách này. Hãy bấm Chơi Lại!";
             }
         }
     }
@@ -96,7 +128,6 @@ public class ResultController : MonoBehaviour
         GameSession.IsReplay = true;
         GameSession.IsReturningFromBattle = false;
         GameSession.ResetMatchStats();
-
         SceneManager.LoadScene("RhythmScene");
     }
 
@@ -104,7 +135,6 @@ public class ResultController : MonoBehaviour
     {
         GameSession.IsReplay = false;
         GameSession.IsReturningFromBattle = true;
-
         SceneManager.LoadScene("VillageScene");
     }
 }

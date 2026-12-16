@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Unity.Cinemachine;
 using TMPro;
+using UnityEngine.UI;
 
 public class DialogueManager : MonoBehaviour
 {
@@ -14,6 +15,7 @@ public class DialogueManager : MonoBehaviour
 
     [Header("UI Bảng Thoại")]
     [SerializeField] private GameObject dialoguePanel;
+    [SerializeField] private Image imgNpcAvatar; // <-- Thêm Image Avatar vào đây
     [SerializeField] private TextMeshProUGUI txtNpcName;
     [SerializeField] private TextMeshProUGUI txtContent;
 
@@ -62,6 +64,23 @@ public class DialogueManager : MonoBehaviour
         FocusCameraOnPair(npcTransform);
 
         if (txtNpcName != null) txtNpcName.text = npcData.name;
+        if (imgNpcAvatar != null)
+        {
+            Sprite avt = !string.IsNullOrEmpty(npcData.avatar)
+                ? Resources.Load<Sprite>($"Icons/{npcData.avatar}")
+                : null;
+
+            if (avt != null)
+            {
+                imgNpcAvatar.sprite = avt;
+                imgNpcAvatar.gameObject.SetActive(true);
+            }
+            else
+            {
+                // Nếu chưa có file ảnh riêng vẫn giữ khung avatar mặc định nếu đã gán sẵn sprite mẫu
+                imgNpcAvatar.gameObject.SetActive(imgNpcAvatar.sprite != null);
+            }
+        }
         sentences.Clear();
         foreach (string line in lines)
         {

@@ -23,22 +23,21 @@ public class NPCInteract : MonoBehaviour
 
     private IEnumerator Start()
     {
-        // Kiểm tra nếu người chơi vừa hoàn thành màn nhạc của NPC này từ RhythmScene quay về
         if (GameSession.IsReturningFromBattle && GameSession.SelectedNpcId == npcId)
         {
             GameSession.IsReturningFromBattle = false;
-            triggered = true;
 
-            yield return null; // Đợi 1 frame cho DialogueManager và Player khởi tạo xong
-
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
-            if (player != null && returnSpawnPoint != null)
+            // Nếu chưa đạt điểm qua màn -> chỉ đặt lại vị trí đứng ngoài làng, không nói thoại thắng
+            if (!GameSession.IsStagePassed)
             {
-                CharacterController cc = player.GetComponent<CharacterController>();
-                if (cc != null) cc.enabled = false;
-                player.transform.position = returnSpawnPoint.position;
-                if (cc != null) cc.enabled = true;
+                yield return null;
+                TeleportPlayerToReturnPoint();
+                yield break;
             }
+
+            triggered = true;
+            yield return null;
+            TeleportPlayerToReturnPoint();
 
             NPCData npcData = GameDatabase.GetNPC(npcId);
             if (npcData != null)
@@ -46,6 +45,18 @@ public class NPCInteract : MonoBehaviour
                 if (bounceAnim != null) bounceAnim.PlayTalkReaction();
                 DialogueManager.Instance.StartNPCDialogue(npcData, transform, isBeforeBattle: false);
             }
+        }
+    }
+
+    private void TeleportPlayerToReturnPoint()
+    {
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null && returnSpawnPoint != null)
+        {
+            CharacterController cc = player.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            player.transform.position = returnSpawnPoint.position;
+            if (cc != null) cc.enabled = true;
         }
     }
 
