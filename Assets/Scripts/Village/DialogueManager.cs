@@ -21,9 +21,12 @@ public class DialogueManager : MonoBehaviour
 
     [Header("Kết Nối Màn Chuẩn Bị Rhythm")]
     [SerializeField] private PreRhythmController preRhythmController;
+    private int dialogueEndFrame = -1;
 
-    // Báo bận nếu đang thoại HOẶC đang mở bảng chuẩn bị vào nhạc
-    public bool IsBusy => isTalking || (preRhythmController != null && preRhythmController.IsOpen);
+        // Báo bận nếu đang thoại HOẶC đang mở bảng chuẩn bị vào nhạc
+    public bool IsBusy => isTalking
+                       || (preRhythmController != null && preRhythmController.IsOpen)
+                       || Time.frameCount == dialogueEndFrame;
 
     private Transform focusPoint;
     private Queue<string> sentences = new Queue<string>();
@@ -32,6 +35,7 @@ public class DialogueManager : MonoBehaviour
     private bool isTalking = false;
     private int dialogueStartFrame = -1;
 
+
     private void Awake()
     {
         Instance = this;
@@ -39,19 +43,22 @@ public class DialogueManager : MonoBehaviour
         focusPoint = new GameObject("DialogueFocusPoint").transform;
     }
 
-    public void StartNPCDialogue(NPCData npcData, Transform npcTransform, bool isBeforeBattle)
+    public void StartNPCDialogue(NPCData npcData, Transform npcTransform, bool isBeforeBattle, bool openPreRhythmOnEnd = false)
     {
         if (npcData == null) return;
 
         currentNpcData = npcData;
-        openPreRhythmAfterDialogue = isBeforeBattle;
-        string[] lines = isBeforeBattle ? npcData.dialogueBefore : npcData.dialogueAfter;
 
-        // Nếu chưa soạn thoại trước trận mà có bài hát -> mở thẳng bảng PreRhythm
+        bool hasRhythmStage = !string.IsNullOrEmpty(npcData.songId);
+        openPreRhythmAfterDialogue = openPreRhythmOnEnd && hasRhythmStage;
+
+        // Dân làng không có bài nhạc luôn đọc dialogueBefore; NPC có bài nhạc chọn theo trạng thái đã thắng hay chưa
+        string[] lines = (!hasRhythmStage || isBeforeBattle) ? npcData.dialogueBefore : npcData.dialogueAfter;
+
         if (lines == null || lines.Length == 0)
         {
             FocusCameraOnPair(npcTransform);
-            if (isBeforeBattle && preRhythmController != null)
+            if (openPreRhythmAfterDialogue && preRhythmController != null)
                 preRhythmController.OpenPanel(npcData);
             else
                 ReturnControlToPlayer();

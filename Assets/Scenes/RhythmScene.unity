@@ -402,13 +402,15 @@ MonoBehaviour:
   debugFallbackNpcId: npc_bob
   debugFallbackSongId: stage_01
   debugFallbackMinScore: 2500
-  isRecordMode: 0
-  recordOutputFileName: new_stage.json
   musicSource: {fileID: 297639540}
   noteApproachTime: 1.5
   perfectWindow: 0.06
   goodWindow: 0.14
   missWindow: 0.2
+  panelPause: {fileID: 1306538788}
+  btnResume: {fileID: 646072989}
+  btnPauseRestart: {fileID: 1181323060}
+  btnPauseExitVillage: {fileID: 1417679661}
   sliderFever: {fileID: 3944565592724637380}
   imgFeverFill: {fileID: 3944565592724637379}
   txtFeverStatus: {fileID: 3944565592724637378}
@@ -501,6 +503,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 7007945305859763776, guid: 0dc720069e14c864fadacf303b0a1cd7, type: 3}
   m_PrefabInstance: {fileID: 3944565592724637377}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &646072989 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2696775760947554295, guid: 0dc720069e14c864fadacf303b0a1cd7, type: 3}
+  m_PrefabInstance: {fileID: 3944565592724637377}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &961739749
 GameObject:
   m_ObjectHideFlags: 0
@@ -728,6 +741,33 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1181323060 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7569814547054856199, guid: 0dc720069e14c864fadacf303b0a1cd7, type: 3}
+  m_PrefabInstance: {fileID: 3944565592724637377}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!1 &1306538788 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7392158822554698441, guid: 0dc720069e14c864fadacf303b0a1cd7, type: 3}
+  m_PrefabInstance: {fileID: 3944565592724637377}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1417679661 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 173161221867430441, guid: 0dc720069e14c864fadacf303b0a1cd7, type: 3}
+  m_PrefabInstance: {fileID: 3944565592724637377}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!224 &1685658604 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6768131908940958621, guid: 0dc720069e14c864fadacf303b0a1cd7, type: 3}
@@ -773,6 +813,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2335294693098720213, guid: 0dc720069e14c864fadacf303b0a1cd7, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3137986052684870798, guid: 0dc720069e14c864fadacf303b0a1cd7, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -852,10 +896,6 @@ PrefabInstance:
     - target: {fileID: 3137986052684870798, guid: 0dc720069e14c864fadacf303b0a1cd7, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3657799083809248896, guid: 0dc720069e14c864fadacf303b0a1cd7, type: 3}
-      propertyPath: m_TargetGraphic
-      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 7694969102139675524, guid: 0dc720069e14c864fadacf303b0a1cd7, type: 3}
       propertyPath: m_Name

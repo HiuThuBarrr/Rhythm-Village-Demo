@@ -72,6 +72,7 @@ public class ResultController : MonoBehaviour
             if (npc != null && !string.IsNullOrEmpty(npc.rewardItemId))
             {
                 ItemData displayItem = isFirstTimeUnlock ? newItem : GameDatabase.GetItem(npc.rewardItemId);
+                SFXManager.Instance?.PlayStagePass();
                 if (displayItem != null && rewardContainer != null)
                 {
                     rewardContainer.SetActive(true);
@@ -86,6 +87,7 @@ public class ResultController : MonoBehaviour
                     }
                 }
             }
+
             else if (rewardContainer != null)
             {
                 rewardContainer.SetActive(false);
@@ -97,6 +99,7 @@ public class ResultController : MonoBehaviour
                 {
                     txtStoryUnlock.gameObject.SetActive(true);
                     txtStoryUnlock.text = npc.unlockStoryText;
+                    SFXManager.Instance?.PlayRewardUnlock(); 
                 }
                 else
                 {
@@ -111,6 +114,7 @@ public class ResultController : MonoBehaviour
             {
                 txtResultHeader.text = "CHƯA ĐẠT ĐIỂM TỐI THIỂU!";
                 txtResultHeader.color = new Color(1f, 0.35f, 0.35f);
+                SFXManager.Instance?.PlayStageFail();
             }
 
             if (rewardContainer != null) rewardContainer.SetActive(false);

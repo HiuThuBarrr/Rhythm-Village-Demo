@@ -12,7 +12,6 @@ public class NPCInteract : MonoBehaviour
 
     private NPCIdleBounce bounceAnim;
     private bool playerInRange = false;
-    private bool triggered = false;
 
     public string NpcId => npcId;
 
@@ -27,7 +26,6 @@ public class NPCInteract : MonoBehaviour
         {
             GameSession.IsReturningFromBattle = false;
 
-            // Nếu chưa đạt điểm qua màn -> chỉ đặt lại vị trí đứng ngoài làng, không nói thoại thắng
             if (!GameSession.IsStagePassed)
             {
                 yield return null;
@@ -35,7 +33,6 @@ public class NPCInteract : MonoBehaviour
                 yield break;
             }
 
-            triggered = true;
             yield return null;
             TeleportPlayerToReturnPoint();
 
@@ -43,8 +40,37 @@ public class NPCInteract : MonoBehaviour
             if (npcData != null)
             {
                 if (bounceAnim != null) bounceAnim.PlayTalkReaction();
-                DialogueManager.Instance.StartNPCDialogue(npcData, transform, isBeforeBattle: false);
+                // Vừa thắng quay về: chỉ nói lời chúc mừng, không tự mở lại bảng chọn nhạc
+                DialogueManager.Instance.StartNPCDialogue(npcData, transform, isBeforeBattle: false, openPreRhythmOnEnd: false);
             }
+        }
+    }
+
+    private void Update()
+    {
+        if (DialogueManager.Instance != null && DialogueManager.Instance.IsBusy) return;
+
+        if (playerInRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            NPCData npcData = GameDatabase.GetNPC(npcId);
+            if (npcData == null)
+            {
+                Debug.LogError($"[NPCInteract] Không tìm thấy NPC ID '{npcId}' trong game_database.json!");
+                return;
+            }
+
+            if (bounceAnim != null) bounceAnim.PlayTalkReaction();
+
+            bool hasStage = !string.IsNullOrEmpty(npcData.songId);
+            bool hasCompleted = hasStage && SaveManager.Current.completedNpcs.Contains(npcId);
+
+            // Nếu đã thắng vẫn mở lại PreRhythmPanel để người chơi chọn Normal / Hard đấu lại
+            DialogueManager.Instance.StartNPCDialogue(
+                npcData,
+                transform,
+                isBeforeBattle: !hasCompleted,
+                openPreRhythmOnEnd: hasStage
+            );
         }
     }
 
@@ -60,28 +86,6 @@ public class NPCInteract : MonoBehaviour
         }
     }
 
-    private void Update()
-    {
-        if (DialogueManager.Instance != null && DialogueManager.Instance.IsBusy) return;
-
-        if (playerInRange && !triggered && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
-        {
-            NPCData npcData = GameDatabase.GetNPC(npcId);
-            if (npcData == null)
-            {
-                Debug.LogError($"[NPCInteract] Không tìm thấy NPC ID '{npcId}' trong game_database.json!");
-                return;
-            }
-
-            triggered = true;
-            if (bounceAnim != null) bounceAnim.PlayTalkReaction();
-
-            // Nếu đã thắng NPC này rồi -> chỉ nói lời thoại sau trận (không mở bảng đấu lại từ thoại, hoặc cho phép đấu lại tùy ý)
-            bool hasCompleted = SaveManager.Current.completedNpcs.Contains(npcId);
-            DialogueManager.Instance.StartNPCDialogue(npcData, transform, isBeforeBattle: !hasCompleted);
-        }
-    }
-
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player")) playerInRange = true;
@@ -89,10 +93,6 @@ public class NPCInteract : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Player"))
-        {
-            playerInRange = false;
-            triggered = false;
-        }
+        if (other.CompareTag("Player")) playerInRange = false;
     }
 }
