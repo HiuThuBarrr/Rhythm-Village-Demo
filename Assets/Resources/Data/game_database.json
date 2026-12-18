@@ -1,6 +1,94 @@
 {
   "items": [
     {
+      "id": "item_metronome",
+      "name": "Máy đếm nhịp",
+      "category": "Instrument",
+      "description": "Chiếc máy gỗ giữ nhịp cho những giai điệu đầu tiên.",
+      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
+      "icon": "collectible_metronome"
+    },
+    {
+      "id": "item_lute",
+      "name": "Đàn lữ hành",
+      "category": "Instrument",
+      "description": "Cây đàn nhỏ theo chân người lữ hành qua mọi nẻo đường.",
+      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
+      "icon": "collectible_lute"
+    },
+    {
+      "id": "item_resonance_mushroom",
+      "name": "Nấm cộng hưởng",
+      "category": "Relic",
+      "description": "Chiếc nấm phát ra âm vang kỳ lạ khi gió đi qua.",
+      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
+      "icon": "collectible_mushroom"
+    },
+    {
+      "id": "item_lucky_clover",
+      "name": "Lá may mắn",
+      "category": "Accessory",
+      "description": "Chiếc lá bốn cánh nhỏ được buộc bằng nơ cam.",
+      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
+      "icon": "collectible_clover"
+    },
+    {
+      "id": "item_rhythm_drum",
+      "name": "Trống giữ nhịp",
+      "category": "Instrument",
+      "description": "Tiếng trống trầm giúp cả nhóm cùng bắt nhịp.",
+      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
+      "icon": "collectible_drum"
+    },
+    {
+      "id": "item_music_key",
+      "name": "Chìa khóa nhạc",
+      "category": "Relic",
+      "description": "Chiếc chìa khóa vàng mở ra những giai điệu bí mật.",
+      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
+      "icon": "collectible_music_key"
+    },
+    {
+      "id": "item_melody_record",
+      "name": "Đĩa giai điệu",
+      "category": "Relic",
+      "description": "Một bản nhạc cũ được lưu giữ trên chiếc đĩa tím.",
+      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
+      "icon": "collectible_record"
+    },
+    {
+      "id": "item_harmony_badge",
+      "name": "Huy hiệu hòa âm",
+      "category": "Accessory",
+      "description": "Huy hiệu tím ghi dấu một hành trình hòa âm đáng nhớ.",
+      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
+      "icon": "collectible_harmony_badge"
+    },
+    {
+      "id": "item_traveler_hat",
+      "name": "Mũ lữ hành",
+      "category": "Accessory",
+      "description": "Chiếc mũ rộng vành dành cho những chuyến đi xa.",
+      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
+      "icon": "collectible_travel_hat"
+    },
+    {
+      "id": "item_disguise_hat",
+      "name": "Kính ngụy trang",
+      "category": "Accessory",
+      "description": "Kính tối màu giúp bạn hòa mình vào đám đông.",
+      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
+      "icon": "collectible_disguise_hat"
+    },
+    {
+      "id": "item_tone_fish",
+      "name": "Cá sắc âm",
+      "category": "Relic",
+      "description": "Chú cá rực rỡ dường như bơi theo từng nốt nhạc.",
+      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
+      "icon": "collectible_tone_fish"
+    },
+    {
       "id": "item_scarf",
       "name": "Khăn Nhịp Điệu",
       "category": "Accessory",
