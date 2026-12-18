@@ -10,6 +10,9 @@ public class NPCInteract : MonoBehaviour
     [Header("Vị Trí Đứng Của Player Khi Đánh Xong Quay Về")]
     [SerializeField] private Transform returnSpawnPoint;
 
+    [Header("UI Gợi Ý Tương Tác Trên Đầu NPC")]
+    [SerializeField] private GameObject interactPrompt;
+
     private NPCIdleBounce bounceAnim;
     private bool playerInRange = false;
 
@@ -18,6 +21,7 @@ public class NPCInteract : MonoBehaviour
     private void Awake()
     {
         bounceAnim = GetComponentInChildren<NPCIdleBounce>();
+        if (interactPrompt != null) interactPrompt.SetActive(false);
     }
 
     private IEnumerator Start()
@@ -40,7 +44,6 @@ public class NPCInteract : MonoBehaviour
             if (npcData != null)
             {
                 if (bounceAnim != null) bounceAnim.PlayTalkReaction();
-                // Vừa thắng quay về: chỉ nói lời chúc mừng, không tự mở lại bảng chọn nhạc
                 DialogueManager.Instance.StartNPCDialogue(npcData, transform, isBeforeBattle: false, openPreRhythmOnEnd: false);
             }
         }
@@ -48,7 +51,19 @@ public class NPCInteract : MonoBehaviour
 
     private void Update()
     {
-        if (DialogueManager.Instance != null && DialogueManager.Instance.IsBusy) return;
+        bool isDialogueBusy = DialogueManager.Instance != null && DialogueManager.Instance.IsBusy;
+        bool isMenuOpen = VillageUIController.Instance != null && VillageUIController.Instance.IsMenuOpen;
+        bool isBlocked = isDialogueBusy || isMenuOpen;
+
+        // Cập nhật ẩn/hiện trước khi return để tự tắt khi đang thoại hoặc mở Menu
+        if (interactPrompt != null)
+        {
+            bool shouldShow = playerInRange && !isBlocked;
+            if (interactPrompt.activeSelf != shouldShow)
+                interactPrompt.SetActive(shouldShow);
+        }
+
+        if (isBlocked) return;
 
         if (playerInRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
@@ -59,12 +74,12 @@ public class NPCInteract : MonoBehaviour
                 return;
             }
 
+            if (interactPrompt != null) interactPrompt.SetActive(false);
             if (bounceAnim != null) bounceAnim.PlayTalkReaction();
 
             bool hasStage = !string.IsNullOrEmpty(npcData.songId);
             bool hasCompleted = hasStage && SaveManager.Current.completedNpcs.Contains(npcId);
 
-            // Nếu đã thắng vẫn mở lại PreRhythmPanel để người chơi chọn Normal / Hard đấu lại
             DialogueManager.Instance.StartNPCDialogue(
                 npcData,
                 transform,

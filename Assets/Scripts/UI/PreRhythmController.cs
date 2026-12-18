@@ -23,15 +23,26 @@ public class PreRhythmController : MonoBehaviour
     [SerializeField] private Button btnReady;
     [SerializeField] private Button btnCancel;
 
-    public bool IsOpen => panelRoot != null && panelRoot.activeSelf;
+    public bool IsOpen => panelRoot != null && panelRoot.activeInHierarchy;
 
     private NPCData pendingNpc;
     private SongData pendingSong;
     private bool isHardSelected = false;
+    private bool hasInitialized = false;
+    private bool isOpenRequested = false;
 
     private void Awake()
     {
-        if (panelRoot != null) panelRoot.SetActive(false);
+        InitListeners();
+        // Nếu Awake lần đầu bị đánh thức bởi chính lệnh OpenPanel() thì không tự tắt lại
+        if (!isOpenRequested && panelRoot != null)
+            panelRoot.SetActive(false);
+    }
+
+    private void InitListeners()
+    {
+        if (hasInitialized) return;
+        hasInitialized = true;
 
         if (btnNormal != null) btnNormal.onClick.AddListener(() => SelectDifficulty(false));
         if (btnHard != null) btnHard.onClick.AddListener(() => SelectDifficulty(true));
@@ -47,6 +58,7 @@ public class PreRhythmController : MonoBehaviour
         if (pendingSong == null)
         {
             Debug.LogError($"[PreRhythm] Không tìm thấy Song ID: {npcData.songId}");
+            isOpenRequested = false;
             DialogueManager.Instance.ReturnControlToPlayer();
             return;
         }
@@ -55,7 +67,10 @@ public class PreRhythmController : MonoBehaviour
         if (txtArtist != null) txtArtist.text = $"Nghệ sĩ: {pendingSong.artist}";
         if (txtBpm != null) txtBpm.text = $"BPM: {pendingSong.bpm}";
 
-        SelectDifficulty(false); // Mặc định chọn Normal khi mở bảng
+        SelectDifficulty(false);
+
+        isOpenRequested = true;
+        InitListeners();
         if (panelRoot != null) panelRoot.SetActive(true);
     }
 
@@ -82,7 +97,6 @@ public class PreRhythmController : MonoBehaviour
     {
         if (pendingNpc == null || pendingSong == null) return;
 
-        // Chọn đường dẫn chart tương ứng (nếu chưa có chart Hard thì tự lùi về Normal để tránh lỗi)
         string chosenChart = isHardSelected && !string.IsNullOrEmpty(pendingSong.chartPathHard)
             ? pendingSong.chartPathHard
             : pendingSong.chartPathNormal;
@@ -102,6 +116,7 @@ public class PreRhythmController : MonoBehaviour
 
     private void OnCancelClicked()
     {
+        isOpenRequested = false;
         if (panelRoot != null) panelRoot.SetActive(false);
         pendingNpc = null;
         pendingSong = null;

@@ -159,6 +159,8 @@ public class DialogueManager : MonoBehaviour
         {
             // Giữ nguyên góc zoom camera và mở bảng thông tin bài hát
             preRhythmController.OpenPanel(currentNpcData);
+            if (!preRhythmController.IsOpen) // Nếu mở thất bại thì trả quyền về cho người chơi
+                ReturnControlToPlayer();
         }
         else
         {
