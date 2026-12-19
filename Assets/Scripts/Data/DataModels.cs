@@ -16,7 +16,7 @@ public class ItemData
 {
     public string id;
     public string name;
-    public string category; // "Instrument", "Accessory", "Relic"
+    public string category;
     public string description;
     public string sourceText;
     public string icon;
@@ -46,6 +46,7 @@ public class NPCData
 {
     public string id;
     public string name;
+    public string avatar; // Tên file ảnh trong Resources/Icons/ (VD: "avt_bob")
     public string songId;
     public string linkedQuestId;
     public string[] dialogueBefore;
@@ -61,9 +62,11 @@ public class SongData
     public string name;
     public string artist;
     public int bpm;
-    public string difficulty;
-    public string chartPath;
     public string audioPath;
+    public string chartPathNormal;
+    public int minScoreNormal = 3000;
+    public string chartPathHard;
+    public int minScoreHard = 6000;
 }
 
 [Serializable]

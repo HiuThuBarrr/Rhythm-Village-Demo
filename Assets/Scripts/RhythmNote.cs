@@ -1,33 +1,91 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class RhythmNote : MonoBehaviour
 {
-    public float targetTime;
-    public int lane;
+    [Header("Thành Phần Visual")]
+    [SerializeField] private Image imgHead;
+    [SerializeField] private RectTransform holdTail;
+    [SerializeField] private Image imgTail;
 
-    private RectTransform rectTransform;
+    [Header("Màu Phân Biệt Loại Nốt")]
+    [SerializeField] private Color tapColor = new Color(0.25f, 0.85f, 1f);
+    [SerializeField] private Color holdColor = new Color(1f, 0.82f, 0.2f);
+    [SerializeField] private Color trapColor = new Color(1f, 0.22f, 0.22f);
+
+    [HideInInspector] public float targetTime;
+    [HideInInspector] public int lane;
+    [HideInInspector] public int noteType; // 0: Tap, 1: Hold, 2: Trap
+    [HideInInspector] public float duration;
+    [HideInInspector] public bool isBeingHeld = false;
+
     private float spawnY;
     private float hitY;
     private float approachTime;
+    private float scrollSpeed;
+    private RectTransform rectTransform;
 
-    public void Init(float targetTime, int lane, float spawnY, float hitY, float approachTime)
+    private void Awake()
     {
-        this.targetTime = targetTime;
-        this.lane = lane;
-        this.spawnY = spawnY;
-        this.hitY = hitY;
-        this.approachTime = approachTime;
         rectTransform = GetComponent<RectTransform>();
     }
 
-    public void UpdatePosition(float currentSongTime)
+    public void Init(float targetTime, int lane, int type, float duration, float spawnY, float hitY, float approachTime)
     {
-        // Tính tỷ lệ tiến độ từ lúc xuất hiện (0.0) tới lúc chạm vạch (1.0)
-        float progress = 1f - ((targetTime - currentSongTime) / approachTime);
+        this.targetTime = targetTime;
+        this.lane = lane;
+        this.noteType = type;
+        this.duration = duration;
+        this.spawnY = spawnY;
+        this.hitY = hitY;
+        this.approachTime = approachTime;
+        this.isBeingHeld = false;
+
+        // Tính tốc độ rơi (pixel / giây) để kéo dài đuôi Hold khớp chính xác với thời gian
+        scrollSpeed = Mathf.Abs(spawnY - hitY) / Mathf.Max(0.01f, approachTime);
+
+        if (noteType == 1) // Hold Note
+        {
+            if (imgHead != null) imgHead.color = holdColor;
+            if (imgTail != null) imgTail.color = new Color(holdColor.r, holdColor.g, holdColor.b, 0.65f);
+            if (holdTail != null)
+            {
+                holdTail.gameObject.SetActive(true);
+                holdTail.sizeDelta = new Vector2(holdTail.sizeDelta.x, duration * scrollSpeed);
+            }
+        }
+        else if (noteType == 2) // Trap Note
+        {
+            if (imgHead != null) imgHead.color = trapColor;
+            if (holdTail != null) holdTail.gameObject.SetActive(false);
+        }
+        else // Tap Note
+        {
+            if (imgHead != null) imgHead.color = tapColor;
+            if (holdTail != null) holdTail.gameObject.SetActive(false);
+        }
+    }
+
+    public void UpdatePosition(float songTime)
+    {
+        if (isBeingHeld && noteType == 1)
+        {
+            // Ghim đầu nốt tại vạch HitLine và thu ngắn phần đuôi theo thời gian còn lại
+            Vector2 pos = rectTransform.anchoredPosition;
+            pos.y = hitY;
+            rectTransform.anchoredPosition = pos;
+
+            float remainingTime = Mathf.Max(0f, (targetTime + duration) - songTime);
+            if (holdTail != null)
+                holdTail.sizeDelta = new Vector2(holdTail.sizeDelta.x, remainingTime * scrollSpeed);
+            return;
+        }
+
+        float progress = 1f - ((targetTime - songTime) / approachTime);
         float currentY = Mathf.LerpUnclamped(spawnY, hitY, progress);
 
-        Vector2 pos = rectTransform.anchoredPosition;
-        pos.y = currentY;
-        rectTransform.anchoredPosition = pos;
+        Vector2 currentPos = rectTransform.anchoredPosition;
+        currentPos.y = currentY;
+        rectTransform.anchoredPosition = currentPos;
     }
 }

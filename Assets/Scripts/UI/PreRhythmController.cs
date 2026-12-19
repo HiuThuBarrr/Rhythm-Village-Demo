@@ -5,24 +5,47 @@ using TMPro;
 
 public class PreRhythmController : MonoBehaviour
 {
-    [Header("UI Tham Chiếu (Theo chuẩn đặt tên Prefab)")]
+    [Header("UI Thông Tin Bài Hát")]
     [SerializeField] private GameObject panelRoot;
     [SerializeField] private TextMeshProUGUI txtSongName;
     [SerializeField] private TextMeshProUGUI txtArtist;
     [SerializeField] private TextMeshProUGUI txtBpm;
-    [SerializeField] private TextMeshProUGUI txtDifficulty;
+    [SerializeField] private TextMeshProUGUI txtMinScore;
+    [SerializeField] private TextMeshProUGUI txtDifficultyNote;
+
+    [Header("Nút Chọn Độ Khó")]
+    [SerializeField] private Button btnNormal;
+    [SerializeField] private Button btnHard;
+    [SerializeField] private Color selectedBtnColor = new Color(1f, 0.82f, 0.25f);
+    [SerializeField] private Color normalBtnColor = Color.white;
+
+    [Header("Nút Điều Hướng")]
     [SerializeField] private Button btnReady;
     [SerializeField] private Button btnCancel;
 
-    public bool IsOpen => panelRoot != null && panelRoot.activeSelf;
+    public bool IsOpen => panelRoot != null && panelRoot.activeInHierarchy;
 
     private NPCData pendingNpc;
     private SongData pendingSong;
+    private bool isHardSelected = false;
+    private bool hasInitialized = false;
+    private bool isOpenRequested = false;
 
     private void Awake()
     {
-        if (panelRoot != null) panelRoot.SetActive(false);
+        InitListeners();
+        // Nếu Awake lần đầu bị đánh thức bởi chính lệnh OpenPanel() thì không tự tắt lại
+        if (!isOpenRequested && panelRoot != null)
+            panelRoot.SetActive(false);
+    }
 
+    private void InitListeners()
+    {
+        if (hasInitialized) return;
+        hasInitialized = true;
+
+        if (btnNormal != null) btnNormal.onClick.AddListener(() => SelectDifficulty(false));
+        if (btnHard != null) btnHard.onClick.AddListener(() => SelectDifficulty(true));
         if (btnReady != null) btnReady.onClick.AddListener(OnReadyClicked);
         if (btnCancel != null) btnCancel.onClick.AddListener(OnCancelClicked);
     }
@@ -34,7 +57,8 @@ public class PreRhythmController : MonoBehaviour
 
         if (pendingSong == null)
         {
-            Debug.LogError($"[PreRhythm] Không tìm thấy Song ID: {npcData.songId} trong game_database.json!");
+            Debug.LogError($"[PreRhythm] Không tìm thấy Song ID: {npcData.songId}");
+            isOpenRequested = false;
             DialogueManager.Instance.ReturnControlToPlayer();
             return;
         }
@@ -42,18 +66,47 @@ public class PreRhythmController : MonoBehaviour
         if (txtSongName != null) txtSongName.text = pendingSong.name;
         if (txtArtist != null) txtArtist.text = $"Nghệ sĩ: {pendingSong.artist}";
         if (txtBpm != null) txtBpm.text = $"BPM: {pendingSong.bpm}";
-        if (txtDifficulty != null) txtDifficulty.text = $"Độ khó: {pendingSong.difficulty}";
 
+        SelectDifficulty(false);
+
+        isOpenRequested = true;
+        InitListeners();
         if (panelRoot != null) panelRoot.SetActive(true);
+    }
+
+    private void SelectDifficulty(bool hard)
+    {
+        isHardSelected = hard;
+        if (pendingSong == null) return;
+
+        int targetScore = hard ? pendingSong.minScoreHard : pendingSong.minScoreNormal;
+
+        if (txtMinScore != null)
+            txtMinScore.text = $"Điểm tối thiểu qua màn: {targetScore:N0}";
+
+        if (txtDifficultyNote != null)
+            txtDifficultyNote.text = hard
+                ? "HARD: Tốc độ cao, nhiều nốt giữ (Hold) và nốt bẫy (Trap)!"
+                : "NORMAL: Nhịp điệu tiêu chuẩn, ít bẫy.";
+
+        if (btnNormal != null) btnNormal.image.color = !hard ? selectedBtnColor : normalBtnColor;
+        if (btnHard != null) btnHard.image.color = hard ? selectedBtnColor : normalBtnColor;
     }
 
     private void OnReadyClicked()
     {
         if (pendingNpc == null || pendingSong == null) return;
 
-        // Lưu thông tin vào GameSession trước khi chuyển sang RhythmScene
+        string chosenChart = isHardSelected && !string.IsNullOrEmpty(pendingSong.chartPathHard)
+            ? pendingSong.chartPathHard
+            : pendingSong.chartPathNormal;
+
         GameSession.SelectedNpcId = pendingNpc.id;
         GameSession.SelectedSongId = pendingSong.id;
+        GameSession.IsHardMode = isHardSelected;
+        GameSession.SelectedChartPath = chosenChart;
+        GameSession.MinScoreToPass = isHardSelected ? pendingSong.minScoreHard : pendingSong.minScoreNormal;
+
         GameSession.IsReplay = false;
         GameSession.IsReturningFromBattle = false;
         GameSession.ResetMatchStats();
@@ -63,11 +116,10 @@ public class PreRhythmController : MonoBehaviour
 
     private void OnCancelClicked()
     {
+        isOpenRequested = false;
         if (panelRoot != null) panelRoot.SetActive(false);
         pendingNpc = null;
         pendingSong = null;
-
-        // Trả camera và quyền di chuyển lại cho người chơi ở làng
         DialogueManager.Instance.ReturnControlToPlayer();
     }
 }

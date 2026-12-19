@@ -69,17 +69,24 @@ public static class SaveManager
             isFirstTimeReward = true;
         }
 
-        // Cập nhật nhiệm vụ tiếp theo
+        // Cập nhật nhiệm vụ tiếp theo (nếu là nhiệm vụ cuối -> đưa currentQuestId về rỗng)
         if (!string.IsNullOrEmpty(npc.linkedQuestId) && !Current.completedQuests.Contains(npc.linkedQuestId))
         {
             Current.completedQuests.Add(npc.linkedQuestId);
             QuestData currentQuest = GameDatabase.GetQuest(npc.linkedQuestId);
-            if (currentQuest != null && !string.IsNullOrEmpty(currentQuest.nextQuestId))
+            if (currentQuest != null)
             {
-                Current.currentQuestId = currentQuest.nextQuestId;
-                QuestData nextQuest = GameDatabase.GetQuest(currentQuest.nextQuestId);
-                if (nextQuest != null)
-                    Current.currentLocationId = nextQuest.mapLocationId;
+                if (!string.IsNullOrEmpty(currentQuest.nextQuestId))
+                {
+                    Current.currentQuestId = currentQuest.nextQuestId;
+                    QuestData nextQuest = GameDatabase.GetQuest(currentQuest.nextQuestId);
+                    if (nextQuest != null)
+                        Current.currentLocationId = nextQuest.mapLocationId;
+                }
+                else
+                {
+                    Current.currentQuestId = ""; // Không còn nhiệm vụ tiếp theo về khám phá
+                }
             }
         }
 

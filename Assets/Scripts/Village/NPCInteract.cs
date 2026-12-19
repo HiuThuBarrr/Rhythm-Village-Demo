@@ -10,50 +10,62 @@ public class NPCInteract : MonoBehaviour
     [Header("Vị Trí Đứng Của Player Khi Đánh Xong Quay Về")]
     [SerializeField] private Transform returnSpawnPoint;
 
+    [Header("UI Gợi Ý Tương Tác Trên Đầu NPC")]
+    [SerializeField] private GameObject interactPrompt;
+
     private NPCIdleBounce bounceAnim;
     private bool playerInRange = false;
-    private bool triggered = false;
 
     public string NpcId => npcId;
 
     private void Awake()
     {
         bounceAnim = GetComponentInChildren<NPCIdleBounce>();
+        if (interactPrompt != null) interactPrompt.SetActive(false);
     }
 
     private IEnumerator Start()
     {
-        // Kiểm tra nếu người chơi vừa hoàn thành màn nhạc của NPC này từ RhythmScene quay về
         if (GameSession.IsReturningFromBattle && GameSession.SelectedNpcId == npcId)
         {
             GameSession.IsReturningFromBattle = false;
-            triggered = true;
 
-            yield return null; // Đợi 1 frame cho DialogueManager và Player khởi tạo xong
-
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
-            if (player != null && returnSpawnPoint != null)
+            if (!GameSession.IsStagePassed)
             {
-                CharacterController cc = player.GetComponent<CharacterController>();
-                if (cc != null) cc.enabled = false;
-                player.transform.position = returnSpawnPoint.position;
-                if (cc != null) cc.enabled = true;
+                yield return null;
+                TeleportPlayerToReturnPoint();
+                yield break;
             }
+
+            yield return null;
+            TeleportPlayerToReturnPoint();
 
             NPCData npcData = GameDatabase.GetNPC(npcId);
             if (npcData != null)
             {
                 if (bounceAnim != null) bounceAnim.PlayTalkReaction();
-                DialogueManager.Instance.StartNPCDialogue(npcData, transform, isBeforeBattle: false);
+                DialogueManager.Instance.StartNPCDialogue(npcData, transform, isBeforeBattle: false, openPreRhythmOnEnd: false);
             }
         }
     }
 
     private void Update()
     {
-        if (DialogueManager.Instance != null && DialogueManager.Instance.IsBusy) return;
+        bool isDialogueBusy = DialogueManager.Instance != null && DialogueManager.Instance.IsBusy;
+        bool isMenuOpen = VillageUIController.Instance != null && VillageUIController.Instance.IsMenuOpen;
+        bool isBlocked = isDialogueBusy || isMenuOpen;
 
-        if (playerInRange && !triggered && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        // Cập nhật ẩn/hiện trước khi return để tự tắt khi đang thoại hoặc mở Menu
+        if (interactPrompt != null)
+        {
+            bool shouldShow = playerInRange && !isBlocked;
+            if (interactPrompt.activeSelf != shouldShow)
+                interactPrompt.SetActive(shouldShow);
+        }
+
+        if (isBlocked) return;
+
+        if (playerInRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
             NPCData npcData = GameDatabase.GetNPC(npcId);
             if (npcData == null)
@@ -62,12 +74,30 @@ public class NPCInteract : MonoBehaviour
                 return;
             }
 
-            triggered = true;
+            if (interactPrompt != null) interactPrompt.SetActive(false);
             if (bounceAnim != null) bounceAnim.PlayTalkReaction();
 
-            // Nếu đã thắng NPC này rồi -> chỉ nói lời thoại sau trận (không mở bảng đấu lại từ thoại, hoặc cho phép đấu lại tùy ý)
-            bool hasCompleted = SaveManager.Current.completedNpcs.Contains(npcId);
-            DialogueManager.Instance.StartNPCDialogue(npcData, transform, isBeforeBattle: !hasCompleted);
+            bool hasStage = !string.IsNullOrEmpty(npcData.songId);
+            bool hasCompleted = hasStage && SaveManager.Current.completedNpcs.Contains(npcId);
+
+            DialogueManager.Instance.StartNPCDialogue(
+                npcData,
+                transform,
+                isBeforeBattle: !hasCompleted,
+                openPreRhythmOnEnd: hasStage
+            );
+        }
+    }
+
+    private void TeleportPlayerToReturnPoint()
+    {
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null && returnSpawnPoint != null)
+        {
+            CharacterController cc = player.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            player.transform.position = returnSpawnPoint.position;
+            if (cc != null) cc.enabled = true;
         }
     }
 
@@ -78,10 +108,6 @@ public class NPCInteract : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Player"))
-        {
-            playerInRange = false;
-            triggered = false;
-        }
+        if (other.CompareTag("Player")) playerInRange = false;
     }
 }
