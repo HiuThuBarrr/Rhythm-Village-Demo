@@ -1,147 +1,312 @@
 {
   "items": [
     {
-      "id": "item_metronome",
-      "name": "Máy đếm nhịp",
-      "category": "Instrument",
-      "description": "Chiếc máy gỗ giữ nhịp cho những giai điệu đầu tiên.",
-      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
-      "icon": "collectible_metronome"
-    },
-    {
-      "id": "item_lute",
-      "name": "Đàn lữ hành",
-      "category": "Instrument",
-      "description": "Cây đàn nhỏ theo chân người lữ hành qua mọi nẻo đường.",
-      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
-      "icon": "collectible_lute"
-    },
-    {
-      "id": "item_resonance_mushroom",
-      "name": "Nấm cộng hưởng",
-      "category": "Relic",
-      "description": "Chiếc nấm phát ra âm vang kỳ lạ khi gió đi qua.",
-      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
-      "icon": "collectible_mushroom"
-    },
-    {
-      "id": "item_lucky_clover",
-      "name": "Lá may mắn",
+      "id": "item_ukulele",
+      "name": "Đàn Ukulele Tình Cảm 66B",
       "category": "Accessory",
-      "description": "Chiếc lá bốn cánh nhỏ được buộc bằng nơ cam.",
-      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
-      "icon": "collectible_clover"
+      "description": "Cây đàn nhỏ mà Trường lặng lẽ cất giữ suốt những năm giấu tiếng nhạc. Đeo vào giúp giữ thái độ bình thản - đôi khi im lặng không phải là sợ, chỉ là chờ người đủ bản lĩnh đến gõ nhịp trước mặt.",
+      "sourceText": "Nhận từ: Ngôi nhà số 66B",
+      "icon": "item_ukulele"
     },
     {
-      "id": "item_rhythm_drum",
-      "name": "Trống giữ nhịp",
-      "category": "Instrument",
-      "description": "Tiếng trống trầm giúp cả nhóm cùng bắt nhịp.",
-      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
-      "icon": "collectible_drum"
-    },
-    {
-      "id": "item_music_key",
-      "name": "Chìa khóa nhạc",
-      "category": "Relic",
-      "description": "Chiếc chìa khóa vàng mở ra những giai điệu bí mật.",
-      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
-      "icon": "collectible_music_key"
-    },
-    {
-      "id": "item_melody_record",
-      "name": "Đĩa giai điệu",
-      "category": "Relic",
-      "description": "Một bản nhạc cũ được lưu giữ trên chiếc đĩa tím.",
-      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
-      "icon": "collectible_record"
-    },
-    {
-      "id": "item_harmony_badge",
-      "name": "Huy hiệu hòa âm",
+      "id": "item_kinhram",
+      "name": "Mũ Phớt & Kính Râm Đoá Hồng 999",
       "category": "Accessory",
-      "description": "Huy hiệu tím ghi dấu một hành trình hòa âm đáng nhớ.",
-      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
-      "icon": "collectible_harmony_badge"
+      "description": "Đội mũ đeo kính vào là chân tự động nhún nhảy theo nhịp Funk dù mặt vẫn gồng giữ Hiệp ước Im Lặng. Ảo thật đấy!",
+      "sourceText": "Nhận từ: 999 Đoá hồng",
+      "icon": "item_kinhram"
     },
     {
-      "id": "item_traveler_hat",
-      "name": "Mũ lữ hành",
+      "id": "item_trong",
+      "name": "Trống & Dùi Đạo Lý 9.5",
       "category": "Accessory",
-      "description": "Chiếc mũ rộng vành dành cho những chuyến đi xa.",
-      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
-      "icon": "collectible_travel_hat"
+      "description": "Bộ trống sờn cũ bên kia cầu của thầy Huấn. Gõ Perfect thì mới có ăn, gõ hụt thì bị chấm 9,5 điểm.",
+      "sourceText": "Nhận từ: Thầy giáo cần cù",
+      "icon": "item_trong"
     },
     {
-      "id": "item_disguise_hat",
-      "name": "Kính ngụy trang",
+      "id": "item_mu_hoa",
+      "name": "Mũ Vàng Hoa Nở Nạm Đai",
       "category": "Accessory",
-      "description": "Kính tối màu giúp bạn hòa mình vào đám đông.",
-      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
-      "icon": "collectible_disguise_hat"
+      "description": "Chiếc mũ vàng gắn hoa trắng bà Hằng đội bên hồ nước nóng suốt những năm không dám hát. Đừng thấy hoa nở mà ngỡ xuân về — im lặng là vàng, nói ra mới là kim cương.",
+      "sourceText": "Nhận từ: Tiếng Thở Dài Bên Hồ Nạm Đai",
+      "icon": "item_mu_hoa"
     },
     {
-      "id": "item_tone_fish",
-      "name": "Cá sắc âm",
-      "category": "Relic",
-      "description": "Chú cá rực rỡ dường như bơi theo từng nốt nhạc.",
-      "sourceText": "Sẽ mở khóa qua thử thách trong làng.",
-      "icon": "collectible_tone_fish"
-    },
-    {
-      "id": "item_scarf",
-      "name": "Khăn Nhịp Điệu",
+      "id": "item_chia_khoa",
+      "name": "Chìa Khóa Vàng Cao Bằng",
       "category": "Accessory",
-      "description": "Khăn len màu cam từ Bob.",
-      "sourceText": "Nhận từ: Giai điệu đầu làng",
-      "icon": "item_scarf"
+      "description": "Chiếc chìa khóa vàng đính ngọc tím của Sùng A Độ, dùng để giải phóng phong ấn sân khấu trung tâm.",
+      "sourceText": "Nhận từ: Kẻ canh mộ Trên Đỉnh Tuyết",
+      "icon": "item_chia_khoa"
+    },
+    {
+      "id": "item_huy_hieu",
+      "name": "Huy Hiệu Nhạc Trưởng Không Phải Dạng Vừa",
+      "category": "Accessory",
+      "description": "Huy hiệu nốt nhạc của người từng lập ra Hiệp ước Im Lặng. Đã từng hợp vang giai điệu Em của ngày hôm qua.",
+      "sourceText": "Nhận từ: Em của ngày hôm kia",
+      "icon": "item_huy_hieu"
     }
   ],
   "quests": [
     {
       "id": "quest_001",
-      "name": "Giai Điệu Đầu Làng",
-      "description": "Tìm Bob ở cổng làng để học nhịp điệu cơ bản.",
-      "targetNpcId": "npc_bob",
+      "name": "Ngôi nhà số 66B",
+      "description": "Tìm gặp Trường “mini” ở ngôi nhà 66B gần cổng vào để hỏi thăm về truyền thuyết Cộng Hưởng Tâm Thức.",
+      "targetNpcId": "npc_truong",
       "mapLocationId": "loc_gate",
+      "nextQuestId": "quest_002"
+    },
+    {
+      "id": "quest_002",
+      "name": "999 Đoá hồng",
+      "description": "Tiến lên khu vực Cối xay gió để đánh thức bản nhạc đang bị phong ấn của Cậu BảnH.",
+      "targetNpcId": "npc_banh",
+      "mapLocationId": "loc_windmill",
+      "nextQuestId": "quest_003"
+    },
+    {
+      "id": "quest_003",
+      "name": "Thầy giáo cần cù",
+      "description": "Băng qua cây cầu gỗ và đối thoại với Hồng Hoa Giáo Chủ đang tự giam mình cùng đoạn nhạc bị cất giấu.",
+      "targetNpcId": "npc_honghoa",
+      "mapLocationId": "loc_bridge",
+      "nextQuestId": "quest_004"
+    },
+    {
+      "id": "quest_004",
+      "name": "Tiếng Thở Dài Bên Hồ Nạm Đai",
+      "description": "Tìm đến khu vực Hồ nước nóng để lắng nghe tâm sự của Bà Phương Hằng.",
+      "targetNpcId": "npc_phuonghang",
+      "mapLocationId": "loc_hotspring",
+      "nextQuestId": "quest_005"
+    },
+    {
+      "id": "quest_005",
+      "name": "Kẻ canh mộ Trên Đỉnh Tuyết",
+      "description": "Leo lên Đỉnh Đồi Tuyết Cao Bằng để thuyết phục Sùng A Độ trao lại chìa khóa mở phong ấn sân khấu.",
+      "targetNpcId": "npc_sungado",
+      "mapLocationId": "loc_snowhill",
+      "nextQuestId": "quest_006"
+    },
+    {
+      "id": "quest_006",
+      "name": "Em của ngày hôm kia",
+      "description": "Tiến vào Sân khấu Âm nhạc trung tâm và đối đầu với Nhạc Trưởng Le Comte Saint Toine Emtippy để hóa giải Hiệp ước Im Lặng.",
+      "targetNpcId": "npc_emtippy",
+      "mapLocationId": "loc_stage",
       "nextQuestId": ""
     }
   ],
   "mapLocations": [
     {
       "id": "loc_gate",
-      "name": "Đầu làng",
+      "name": "Ngôi nhà gỗ lớn gần cổng vào",
       "requiredQuestId": "quest_001"
+    },
+    {
+      "id": "loc_windmill",
+      "name": "Khu vực Cối xay gió",
+      "requiredQuestId": "quest_002"
+    },
+    {
+      "id": "loc_bridge",
+      "name": "Khu vực Bên kia Cầu gỗ",
+      "requiredQuestId": "quest_003"
+    },
+    {
+      "id": "loc_hotspring",
+      "name": "Khu vực Hồ nước nóng",
+      "requiredQuestId": "quest_004"
+    },
+    {
+      "id": "loc_snowhill",
+      "name": "Đỉnh Đồi Tuyết Cao Bằng",
+      "requiredQuestId": "quest_005"
+    },
+    {
+      "id": "loc_stage",
+      "name": "Sân khấu Âm nhạc trung tâm",
+      "requiredQuestId": "quest_006"
     }
   ],
   "npcs": [
     {
-      "id": "npc_bob",
-      "name": "Bác Chủ Nhà Trọ Bob",
-      "avatar": "avt_bob",
+      "id": "npc_truong",
+      "name": "Trường “mini”",
+      "avatar": "avt_truong",
       "songId": "stage_01",
       "linkedQuestId": "quest_001",
       "dialogueBefore": [
-        "Chào lữ khách! Hãy chọn độ khó và giữ vững nhịp điệu nhé."
+        "Nhìn cái abata mày buồn nôn! Hỏi Cộng Hưởng Tâm Thức à? Anh em đến với nhau bằng tình cảm em ạ, không quan trọng chuyện đàn hát đâu. Không có âm nhạc cũng chỉ là một tai nạn nhỏ vui vẻ thôi mà!",
+        "Nói thật là anh sợ nhất những người âm thầm, đến cái đi luôn. Giờ em lại tự ý gõ nhịp trước mặt anh thế này...",
+        "Bản lĩnh thì em đứng trước mặt anh, anh giao lưu với em một trận Lofi để chứng minh là anh không hề nhớ tiếng nhạc nhé!"
       ],
       "dialogueAfter": [
-        "Tuyệt vời! Cậu đã vượt qua thử thách rồi."
+        "Cậu đi nhầm chỗ rồi, em zai. Ở đây không có quái vật nào ăn mất tiếng nhạc cả. Chính bọn anh đã tự tay khóa nó lại để không ai phải buồn thêm nữa.",
+        "Nhưng mà anh phải nể em thật! Cầm lấy cây đàn nhỏ chứa mảnh vỡ này đi lên phía Cối xay gió xem sao, nhớ là anh em sống bằng tình cảm nhé!"
       ],
-      "rewardItemId": "item_scarf",
-      "unlockStoryText": "Đã mở khóa chương tiếp theo!"
+      "rewardItemId": "item_ukulele",
+      "unlockStoryText": "Đã mở khóa lối lên Khu vực Cối xay gió!"
+    },
+    {
+      "id": "npc_banh",
+      "name": "Cậu BảnH",
+      "avatar": "avt_banh",
+      "songId": "stage_02",
+      "linkedQuestId": "quest_002",
+      "dialogueBefore": [
+        "Ảo thật đấy! Đứng im giữ Hiệp ước Im Lặng mỏi cả lưng rồi, tự nhiên em đi qua gõ nhịp cái gì thế?",
+        "Anh không hề nhớ múa quạt đâu nhé! Thôi thôi, em đừng có bốc phét, đừng có mồm điêu đi. Ối, sao tự nhiên bật beat 999 Đoá Hồng lên rồi?!",
+        "Thích thì chiều! Anh quẩy một ván cho em thấy đẳng cấp anh em đúng nghĩa!"
+      ],
+      "dialogueAfter": [
+        "Sướng thật, ảo thật đấy! Gồng mình đứng im suốt mấy năm qua tí thì trẹo cả cột sống.",
+        "Ngày xưa ở 'Đêm Hòa Tấu Vỡ', ai cũng sợ cảm xúc thật nên mới tự trói mình lại. Đội mũ đeo kính của anh vào rồi sang bên kia cầu gặp Hồng Hoa Giáo Chủ đi!"
+      ],
+      "rewardItemId": "item_kinhram",
+      "unlockStoryText": "Đã mở khóa rào chắn sang Khu vực Bên kia Cầu gỗ!"
+    },
+    {
+      "id": "npc_honghoa",
+      "name": "Hồng Hoa Giáo Chủ",
+      "avatar": "avt_honghoa",
+      "songId": "stage_03",
+      "linkedQuestId": "quest_003",
+      "dialogueBefore": [
+        "Chờ đã, chờ đã! Làng này đã lập Hiệp ước Im Lặng rồi, em đừng có thấy ăn thì tìm đến, thấy đòn thì chạy đi mà đòi phá xích dàn loa của anh.",
+        "Xã hội này chỉ có làm, chịu khó, cần cù thì bù siêng năng. Chỉ có làm thì mới có ăn! Còn mấy tiếng gõ vô tri đó không đánh thức được ngọn lửa đã tắt đâu.",
+        "Được lắm, liều thì ăn nhiều, không liều thì ăn ít! Đứng vững mà đỡ nhịp trống 9,5 điểm của anh đây!"
+      ],
+      "dialogueAfter": [
+        "Hóa ra... tiếng trống không hề có tội, tội là ở chỗ chúng ta đã để nỗi sợ chia rẽ nhau trong Đêm Hòa Tấu Vỡ năm ấy.",
+        "Bản nhạc này anh chấm em 9,5 điểm! Cầm bộ trống này tới Hồ nước nóng đi, bà Phương Hằng ở đó đang cần một người lắng nghe đấy."
+      ],
+      "rewardItemId": "item_trong",
+      "unlockStoryText": "Đã mở khóa đường tới Khu vực Hồ nước nóng!"
+    },
+    {
+      "id": "npc_phuonghang",
+      "name": "Bà Phương Hằng",
+      "avatar": "avt_phuonghang",
+      "songId": "stage_04",
+      "linkedQuestId": "quest_004",
+      "dialogueBefore": [
+        "Chị không muốn nhiều chuyện, nhưng mà chuyện nhiều nên chị phải nói! Em từ đâu tới mà dám gõ nhịp phá vỡ sự yên tĩnh của hồ nước nóng vậy?",
+        "Đừng thấy hoa nở mà ngỡ xuân về nha quý dzị! Nếu Cộng Hưởng Tâm Thức thức dậy, nỗi buồn của chị sẽ lan ra cả làng mất.",
+        "Thật là thú dzị! Nó đụng thì mình phải chạm, em đã khiêu khích thì công ty trách nhiệm hữu hạn một mình chị chấp hết!"
+      ],
+      "dialogueAfter": [
+        "Chúng ta ai cũng bất ngờ, ngỡ ngàng, ngơ ngác và bật ngửa khi nhận ra bao năm im lặng chẳng hề giúp chúng ta hiểu nhau hơn...",
+        "Im lặng là vàng, mà nói ra mới là kim cương. Hãy cầm chiếc mũ hoa này lên Đỉnh Đồi Tuyết Cao Bằng tìm Sùng A Độ!"
+      ],
+      "rewardItemId": "item_mu_hoa",
+      "unlockStoryText": "Đã mở khóa lối lên Đỉnh Đồi Tuyết Cao Bằng!"
+    },
+    {
+      "id": "npc_sungado",
+      "name": "Sùng A Độ",
+      "avatar": "avt_sungado",
+      "songId": "stage_05",
+      "linkedQuestId": "quest_005",
+      "dialogueBefore": [
+        "Ôi trời ơi, nói thật với anh em là trên đỉnh tuyết Cao Bằng này lạnh lắm, nhưng nó giữ cho cái đầu ta không bị nóng nảy như cái đêm định mệnh năm xưa.",
+        "Cậu đòi lấy chìa khóa Sân khấu trung tâm bằng cái nhạc cụ cũ đó hả? Sợ quá, sợ quá, phải ban nó thôi!",
+        "Được rồi, Lươn Cao Bằng không trốn tránh nữa. Hãy chứng minh giai điệu của cậu không mang theo oán giận đi!"
+      ],
+      "dialogueAfter": [
+        "Ôi trời ơi... tiếng đàn của cậu ấm áp hơn cả lửa trại giữa mùa đông Cao Bằng. Ta hiểu rồi, trốn chạy cảm xúc không phải là cách giữ bình yên.",
+        "Chìa khóa phong ấn đã mở. Tộc trưởng chúc cậu thượng lộ bình an, Ngài Nhạc Trưởng đang đợi cậu ở Sân khấu trung tâm đấy!"
+      ],
+      "rewardItemId": "item_chia_khoa",
+      "unlockStoryText": "Phong ấn Sân khấu Âm nhạc trung tâm đã được gỡ bỏ!"
+    },
+    {
+      "id": "npc_emtippy",
+      "name": "Le Comte Saint Toine Emtippy",
+      "avatar": "avt_emtippy",
+      "songId": "stage_06",
+      "linkedQuestId": "quest_006",
+      "dialogueBefore": [
+        "Dừng lại ngay, kẻ ngoại lai! Ta thấy nhạc cụ cổ trên tay ngươi đang phát sáng. Ngươi có biết Cộng Hưởng Tâm Thức từng suýt hủy hoại ngôi làng này không?",
+        "Ngươi đã đánh thức cả 5 người dưới làng... khá lắm, đúng là không phải dạng vừa đâu!",
+        "Nhưng sự im lặng là tấm khiên duy nhất bảo vệ mọi người. Ta sẽ không để ngươi biến Rhythm Village thành 'em của ngày hôm qua'!"
+      ],
+      "dialogueAfter": [
+        "Nghe kìa... cả dân làng đang cùng hòa nhịp với ngươi! Không có sự oán trách nào cả, chỉ có niềm vui và sự sẻ chia thuần khiết!",
+        "Ta đã sai khi nghĩ rằng im lặng là cách bảo vệ mọi người. Cảm ơn ngươi, lữ khách trẻ. Các bạn đừng khen ta nữa, ta ngại lắm... Âm nhạc của Rhythm Village đã thực sự hồi sinh!"
+      ],
+      "rewardItemId": "item_huy_hieu",
+      "unlockStoryText": "Cộng Hưởng Tâm Thức thức tỉnh! Bạn đã hoàn thành Rhythm Village!"
     }
   ],
   "songs": [
     {
       "id": "stage_01",
-      "name": "Vũ Điệu Cổng Làng",
-      "artist": "Bob",
-      "bpm": 120,
-      "audioPath": "Audio/bgm_stage_01",
-      "chartPathNormal": "Data/Charts/stage_01_normal",
-      "minScoreNormal": 2500,
-      "chartPathHard": "Data/Charts/stage_01_hard",
-      "minScoreHard": 5500
+      "name": "Vũ Điệu Cổng Làng (Lofi Chill)",
+      "artist": "Trường “mini”",
+      "bpm": 123,
+      "audioPath": "Audio/Truong Con",
+      "chartPathNormal": "Data/Charts/Truong Con_normal",
+      "minScoreNormal": 34500,
+      "chartPathHard": "Data/Charts/Truong Con_hard",
+      "minScoreHard": 75000
+    },
+    {
+      "id": "stage_02",
+      "name": "Nhịp Chân Bất Động (Funk / Disco)",
+      "artist": "Cậu BảnH",
+      "bpm": 129,
+      "audioPath": "Audio/Kha banh",
+      "chartPathNormal": "Data/Charts/Kha banh_normal",
+      "minScoreNormal": 45000,
+      "chartPathHard": "Data/Charts/Kha banh_hard",
+      "minScoreHard": 136500
+    },
+    {
+      "id": "stage_03",
+      "name": "Phá Xiềng Đam Mê (Classic Rock)",
+      "artist": "Hồng Hoa Giáo Chủ",
+      "bpm": 123,
+      "audioPath": "Audio/Huan Hoa Hong",
+      "chartPathNormal": "Data/Charts/Huan Hoa Hong_normal",
+      "minScoreNormal": 49000,
+      "chartPathHard": "Data/Charts/Huan Hoa Hong_hard",
+      "minScoreHard": 136500
+    },
+    {
+      "id": "stage_04",
+      "name": "Khúc Tự Tình Suối Ấm (Soul / Ballad)",
+      "artist": "Bà Phương Hằng",
+      "bpm": 108,
+      "audioPath": "Audio/Phuong Hang",
+      "chartPathNormal": "Data/Charts/Phuong Hang_normal",
+      "minScoreNormal": 38000,
+      "chartPathHard": "Data/Charts/Phuong Hang_hard",
+      "minScoreHard": 103000
+    },
+    {
+      "id": "stage_05",
+      "name": "Tiếng Vọng Đỉnh Tuyết (Neo-Classical)",
+      "artist": "Sùng A Độ",
+      "bpm": 152,
+      "audioPath": "Audio/Mixi",
+      "chartPathNormal": "Data/Charts/Mixi_normal",
+      "minScoreNormal": 20000,
+      "chartPathHard": "Data/Charts/Mixi_hard",
+      "minScoreHard": 52000
+    },
+    {
+      "id": "stage_06",
+      "name": "Đại Hợp Xướng Tâm Thức (Symphonic Rock)",
+      "artist": "Le Comte Saint Toine Emtippy",
+      "bpm": 136,
+      "audioPath": "Audio/MTP",
+      "chartPathNormal": "Data/Charts/MTP_normal",
+      "minScoreNormal": 36500,
+      "chartPathHard": "Data/Charts/MTP_hard",
+      "minScoreHard": 113500
     }
   ]
 }

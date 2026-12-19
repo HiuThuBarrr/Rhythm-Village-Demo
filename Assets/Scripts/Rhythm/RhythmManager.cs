@@ -1,9 +1,10 @@
 using System.Collections.Generic;
+using System.Xml.Linq;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-using TMPro;
+using UnityEngine.UI;
 
 public class RhythmManager : MonoBehaviour
 {
@@ -47,6 +48,13 @@ public class RhythmManager : MonoBehaviour
     [Header("Tham Chiếu UI Phải (Avatar & Thoại Đối Thủ)")]
     public Image imgOpponentAvatar;
     public TextMeshProUGUI txtOpponentDialogue;
+    [Header("Biểu Cảm Đối Thủ (0 = trái cùng ... 4 = phải cùng)")]
+    [SerializeField] private bool tintAvatarWithEventColor = false;
+    [SerializeField] private int feverExpression = 4;
+    [SerializeField] private int trapExpression = 2;
+
+    private Sprite[] opponentSprites = new Sprite[0];
+    private int currentEventExpression = 0;
 
     [Header("Kết Nối Màn Hình Kết Quả")]
     public ResultController resultController;
@@ -107,7 +115,7 @@ public class RhythmManager : MonoBehaviour
     private void LoadSongAndChart()
     {
         SongData songData = GameDatabase.GetSong(GameSession.SelectedSongId);
-
+        NPCData npcData = GameDatabase.GetNPC(GameSession.SelectedNpcId);
         string chartToLoad = !string.IsNullOrEmpty(GameSession.SelectedChartPath)
             ? GameSession.SelectedChartPath
             : songData?.chartPathNormal;
@@ -133,6 +141,22 @@ public class RhythmManager : MonoBehaviour
         {
             musicSource.loop = false;
             musicSource.volume = SettingsManager.Current.musicVolume;
+        }
+        // 3. Nạp dải 5 biểu cảm của NPC (sắp xếp trái -> phải theo rect.x)
+        opponentSprites = npcData != null ? LoadSortedAvatarSprites(npcData.avatar) : new Sprite[0];
+        if (imgOpponentAvatar != null)
+        {
+            if (opponentSprites.Length > 0)
+            {
+                imgOpponentAvatar.enabled = true;
+                imgOpponentAvatar.preserveAspect = true;
+                currentEventExpression = 0;
+                SetOpponentExpression(0);
+            }
+            else
+            {
+                imgOpponentAvatar.enabled = false;
+            }
         }
     }
 
@@ -517,10 +541,20 @@ public class RhythmManager : MonoBehaviour
                currentChart.opponentEvents[nextEventIndex].time <= songTime)
         {
             OpponentEventData ev = currentChart.opponentEvents[nextEventIndex];
-            if (imgOpponentAvatar != null && ColorUtility.TryParseHtmlString(ev.colorHex, out Color parsedColor))
+
+            int exprIndex = ev.expression >= 0
+                ? ev.expression
+                : MapColorHexToExpression(ev.colorHex, nextEventIndex);
+
+            currentEventExpression = exprIndex;
+            SetOpponentExpression(exprIndex);
+
+            if (tintAvatarWithEventColor && imgOpponentAvatar != null && ColorUtility.TryParseHtmlString(ev.colorHex, out Color parsedColor))
                 imgOpponentAvatar.color = parsedColor;
+
             if (txtOpponentDialogue != null && !string.IsNullOrEmpty(ev.dialogue))
                 txtOpponentDialogue.text = ev.dialogue;
+
             nextEventIndex++;
         }
     }
@@ -580,5 +614,36 @@ public class RhythmManager : MonoBehaviour
                 demo.notes.Add(new NoteData { time = t, lane = lane, type = 0 });
         }
         return demo;
+    }
+    private Sprite[] LoadSortedAvatarSprites(string avatarName)
+    {
+        if (string.IsNullOrEmpty(avatarName)) return new Sprite[0];
+        Sprite[] sprites = Resources.LoadAll<Sprite>($"Icons/{avatarName}");
+        if (sprites != null && sprites.Length > 1)
+            System.Array.Sort(sprites, (a, b) => a.rect.x.CompareTo(b.rect.x));
+        return sprites;
+    }
+
+    private void SetOpponentExpression(int index)
+    {
+        if (imgOpponentAvatar == null || opponentSprites == null || opponentSprites.Length == 0) return;
+        int safeIdx = Mathf.Clamp(index, 0, opponentSprites.Length - 1);
+        imgOpponentAvatar.sprite = opponentSprites[safeIdx];
+        imgOpponentAvatar.color = Color.white;
+    }
+
+    private int MapColorHexToExpression(string colorHex, int fallbackOrder)
+    {
+        if (!string.IsNullOrEmpty(colorHex))
+        {
+            switch (colorHex.Trim().ToUpperInvariant())
+            {
+                case "#4EA8DE": return 0; // Mở đầu
+                case "#FFCA3A": return 1; // Bắt đầu nóng lên
+                case "#FF595E": return 2; // Cao trào
+                case "#8AC926": return 3; // Đoạn kết
+            }
+        }
+        return fallbackOrder % Mathf.Max(1, opponentSprites.Length);
     }
 }

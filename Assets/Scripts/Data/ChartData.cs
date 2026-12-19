@@ -16,6 +16,7 @@ public class OpponentEventData
     public float time;
     public string colorHex;
     public string dialogue;
+    public int expression = -1; // -1 = tự map theo colorHex; hoặc ghi tay 0..4 trong JSON
 }
 
 [Serializable]

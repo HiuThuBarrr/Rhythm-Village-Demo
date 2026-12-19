@@ -1,0 +1,411 @@
+fileFormatVersion: 2
+guid: 964c0af294d15b149a4b4270f1af5cf3
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 001_castle_wall_BaseColor
+    second: {fileID: 2800000, guid: 34a32d320edbb384bb31800090e3c26f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 003_castle_wall_Normal
+    second: {fileID: 2800000, guid: 27030813002027444a01114250c3546b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 004_castle_wall_Roughness
+    second: {fileID: 2800000, guid: 6ba63e2c5460a2d449c46c6a70905584, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 008_d4K_jpg
+    second: {fileID: 2800000, guid: bab9fc9895bb3724ba3fde73e64f86db, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 016_N4K_png
+    second: {fileID: 2800000, guid: b9a848de50f362149bc70bdbcd7e9597, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 021_Rocky_Ground_04_basecolor_jpg
+    second: {fileID: 2800000, guid: 8ceb5c3ca43966140b00ad1d3c88ae56, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 023_Rocky_Ground_04_normal_jpg
+    second: {fileID: 2800000, guid: d7d3c27d6593b1f4faeaf2c77d6b3804, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 024_Rocky_Ground_04_roughness_jpg
+    second: {fileID: 2800000, guid: fc0d2923a6c608343bb1e66d5f904cae, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 025_RV_Palette
+    second: {fileID: 2800000, guid: 7d47b617b28c18b4fa62d0cfcacc0f98, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 026_soil-16-diffuse
+    second: {fileID: 2800000, guid: 5c05bf9e00cf1f0439ee8090365cc9a6, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 033_Stylized_Wood_Rough_BaseColor
+    second: {fileID: 2800000, guid: da5cb2135a9e0f846827fdffa1a1035d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 035_Stylized_Wood_Rough_Metallic
+    second: {fileID: 2800000, guid: 6904c672a5818574caff2006c15ad153, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 036_Stylized_Wood_Rough_Normal
+    second: {fileID: 2800000, guid: f0e50d5d5e303164ca7c11c4339ef1b4, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 037_Stylized_Wood_Rough_Roughness
+    second: {fileID: 2800000, guid: cb6e63ca427ad1c4c9020643190326c8, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 044_texture_pbr_20250901
+    second: {fileID: 2800000, guid: c6c8fe0ce48deb84aa2871943f73500b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 045_texture_pbr_20250901_png
+    second: {fileID: 2800000, guid: 0d583fcb4f99beb41980ccf567cd9399, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 046_texture_pbr_20250901_png
+    second: {fileID: 2800000, guid: 8fffca2ca8f195747a8faf91fd526e1b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 047_texture_pbr_20250901_png
+    second: {fileID: 2800000, guid: 234315a5a4d1eb648afd4bf5931bebb0, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 048_texture_pbr_20250901_png
+    second: {fileID: 2800000, guid: 15eed58c9af17104496185a6bccfc3a9, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 049_texture_pbr_20250901_png
+    second: {fileID: 2800000, guid: 04118151281bd914db32edd6be8fdd86, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 050_texture_pbr_20250901_png
+    second: {fileID: 2800000, guid: 864a908ee35dfe341b39e8ed6ede7668, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 051_texture_pbr_20250901_png
+    second: {fileID: 2800000, guid: b2fd11aef291b6e418cf7c5106457e70, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 052_texture_pbr_20250901_png
+    second: {fileID: 2800000, guid: 0f3991633609494479192536737a725b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 053_texture_pbr_20250901_png
+    second: {fileID: 2800000, guid: 4ef42341fab96a943bf76ce8ef181408, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 054_texture_pbr_20250901_metallic
+    second: {fileID: 2800000, guid: 90c71653a247a7c4da529827b9cc8b1f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 055_texture_pbr_20250901_metallic_png
+    second: {fileID: 2800000, guid: 8cba54c896623eb4c8c7a72c5c32e66b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 056_texture_pbr_20250901_metallic_png
+    second: {fileID: 2800000, guid: b41c12eae9770674f9d99565ddc39a8a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 057_texture_pbr_20250901_metallic_png
+    second: {fileID: 2800000, guid: 843abac45f2a5954fa3ff9220ff2ce0b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 058_texture_pbr_20250901_metallic_png
+    second: {fileID: 2800000, guid: e4198e3bea537b341ab4881042da251c, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 059_texture_pbr_20250901_metallic_png
+    second: {fileID: 2800000, guid: 45658aa5eb07ec041a85dab711489a40, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 060_texture_pbr_20250901_metallic_png
+    second: {fileID: 2800000, guid: c85fd98568dd8b04e852013e09222e1b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 061_texture_pbr_20250901_metallic_png
+    second: {fileID: 2800000, guid: 24b5671eb5c32334da79313401d826c0, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 062_texture_pbr_20250901_metallic_png
+    second: {fileID: 2800000, guid: 04634c13abe85e64fab85634aa8e4d00, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 063_texture_pbr_20250901_metallic_png
+    second: {fileID: 2800000, guid: 4ce300c81fb48c4458d74ab9873143e9, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 064_texture_pbr_20250901_normal
+    second: {fileID: 2800000, guid: bc1965f9ea0414d4eafc661ab4c3e0dc, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 065_texture_pbr_20250901_normal_png
+    second: {fileID: 2800000, guid: 2d6f9df916b262c48a5db38c6500fa24, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 066_texture_pbr_20250901_normal_png
+    second: {fileID: 2800000, guid: 0673b1d1aad07c44ab8930fec3bcc559, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 067_texture_pbr_20250901_normal_png
+    second: {fileID: 2800000, guid: 83759f1d5b9e89c4c9a7f11bd98b2923, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 068_texture_pbr_20250901_normal_png
+    second: {fileID: 2800000, guid: fe2764adb7691e143ad347217fed07ed, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 069_texture_pbr_20250901_normal_png
+    second: {fileID: 2800000, guid: 83dea96d5436be54984c76c649d925f9, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 070_texture_pbr_20250901_normal_png
+    second: {fileID: 2800000, guid: 29438f15df7bb2d418cf2aec66ad9558, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 071_texture_pbr_20250901_normal_png
+    second: {fileID: 2800000, guid: 1f8f4ffc2c51f9a43abb92e3643159ae, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 072_texture_pbr_20250901_normal_png
+    second: {fileID: 2800000, guid: 48ffe5d11251b1a4ba1fe23620744842, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 073_texture_pbr_20250901_normal_png
+    second: {fileID: 2800000, guid: 6aa7356112499bd4e9d7affeb3434e12, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 074_texture_pbr_20250901_roughness
+    second: {fileID: 2800000, guid: 8e799cdddeb938c4a8860c727ea590ad, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 075_texture_pbr_20250901_roughness_png
+    second: {fileID: 2800000, guid: e745c7d718c092b45ada871ac0a2b30d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 076_texture_pbr_20250901_roughness_png
+    second: {fileID: 2800000, guid: 9a4aebca22f02f849a56186b2905763a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 077_texture_pbr_20250901_roughness_png
+    second: {fileID: 2800000, guid: 776dc43e69492194daa74b0d92282e3f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 078_texture_pbr_20250901_roughness_png
+    second: {fileID: 2800000, guid: cf859d900eeb6134e9095d3dcb7a9092, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 079_texture_pbr_20250901_roughness_png
+    second: {fileID: 2800000, guid: 053095a9e9fa0f64ea5d5dd82493308a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 080_texture_pbr_20250901_roughness_png
+    second: {fileID: 2800000, guid: b869785d6303adc40b5fcfbdaa5e1d77, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 081_texture_pbr_20250901_roughness_png
+    second: {fileID: 2800000, guid: 9feb170726161b549903bc0814cc6829, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 082_texture_pbr_20250901_roughness_png
+    second: {fileID: 2800000, guid: edc6e061e587205429f2d5b183a65238, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 083_texture_pbr_20250901_roughness_png
+    second: {fileID: 2800000, guid: 610c1d74caa5d7e4aa2f2afa282e7661, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 084_ukikbe2lw_4K_Albedo
+    second: {fileID: 2800000, guid: 9d8d6c6e3f592bc4f9e61fa208fbb4f0, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 085_ukikbe2lw_4K_Normal
+    second: {fileID: 2800000, guid: 99aa8e0acff5e1f41bbdb2b95204ee9d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 086_ukikbe2lw_4K_Roughness
+    second: {fileID: 2800000, guid: 2d5b87962a3c0ae428d3ad45ba22a71b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 088_wheat_Mat_Color
+    second: {fileID: 2800000, guid: c6e2d74ef2416ef4497d882e514f80ad, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 090_wood-79_diffuse
+    second: {fileID: 2800000, guid: e06e63e46710f3a46b15fdc25710ec69, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 093_wood-79_smooth
+    second: {fileID: 2800000, guid: e09d2edffdb701044bdd556c2f2521ed, type: 3}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 2
+    addColliders: 1
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 0
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 1
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 0
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

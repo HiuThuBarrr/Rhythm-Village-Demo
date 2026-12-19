@@ -16,6 +16,9 @@ public class DialogueManager : MonoBehaviour
     [Header("UI Bảng Thoại")]
     [SerializeField] private GameObject dialoguePanel;
     [SerializeField] private Image imgNpcAvatar; // <-- Thêm Image Avatar vào đây
+    [Header("Biểu Cảm Avatar (0 = trái cùng ... 4 = phải cùng)")]
+    [SerializeField] private int beforeBattleExpression = 0;
+    [SerializeField] private int afterBattleExpression = 4;
     [SerializeField] private TextMeshProUGUI txtNpcName;
     [SerializeField] private TextMeshProUGUI txtContent;
 
@@ -73,19 +76,18 @@ public class DialogueManager : MonoBehaviour
         if (txtNpcName != null) txtNpcName.text = npcData.name;
         if (imgNpcAvatar != null)
         {
-            Sprite avt = !string.IsNullOrEmpty(npcData.avatar)
-                ? Resources.Load<Sprite>($"Icons/{npcData.avatar}")
-                : null;
-
-            if (avt != null)
+            Sprite[] sprites = LoadSortedAvatarSprites(npcData.avatar);
+            if (sprites.Length > 0)
             {
-                imgNpcAvatar.sprite = avt;
-                imgNpcAvatar.gameObject.SetActive(true);
+                int targetIdx = (!hasRhythmStage || isBeforeBattle) ? beforeBattleExpression : afterBattleExpression;
+                imgNpcAvatar.sprite = sprites[Mathf.Clamp(targetIdx, 0, sprites.Length - 1)];
+                imgNpcAvatar.color = Color.white;
+                imgNpcAvatar.preserveAspect = true;
+                imgNpcAvatar.enabled = true;
             }
             else
             {
-                // Nếu chưa có file ảnh riêng vẫn giữ khung avatar mặc định nếu đã gán sẵn sprite mẫu
-                imgNpcAvatar.gameObject.SetActive(imgNpcAvatar.sprite != null);
+                imgNpcAvatar.enabled = false;
             }
         }
         sentences.Clear();
@@ -172,5 +174,13 @@ public class DialogueManager : MonoBehaviour
     {
         if (dialogueCam != null) dialogueCam.Priority = 0;
         if (playerMovement != null) playerMovement.canMove = true;
+    }
+    private Sprite[] LoadSortedAvatarSprites(string avatarName)
+    {
+        if (string.IsNullOrEmpty(avatarName)) return new Sprite[0];
+        Sprite[] sprites = Resources.LoadAll<Sprite>($"Icons/{avatarName}");
+        if (sprites != null && sprites.Length > 1)
+            System.Array.Sort(sprites, (a, b) => a.rect.x.CompareTo(b.rect.x));
+        return sprites;
     }
 }
