@@ -1,0 +1,18 @@
+HUONG DAN TAI FILE MAP BI BO QUA TREN GITHUB
+============================================
+
+File map 3D nang 150.54 MB (vuot gioi han 100 MB cua GitHub) nen khong day len repo.
+De game chay dung va khong mat lien ket trong VillageScene, hay lam dung thu tu sau:
+
+1. Tai file: Map_Island_NoNPC.fbx
+   Link tai (Google Drive): https://drive.google.com/drive/folders/1NFfVNpWCS-U9LluNi53VzkN6aE0sms7E?usp=sharing
+
+2. Copy file vua tai vao DUNG duong dan:
+   Assets/Resources/Models/Map_Island_NoNPC.fbx
+
+3. LUU Y QUAN TRONG:
+   - Copy file vao TRUOC KHI mo du an bang Unity.
+   - KHONG xoa hoac ghi de file co san:
+     Assets/Resources/Models/Map_Island_NoNPC.fbx.meta
+     (neu lo mo Unity truoc khien file .meta bi xoa, hay Discard thay doi tren Git
+     hoac Restore file .meta do lai roi moi mo lai Unity).
