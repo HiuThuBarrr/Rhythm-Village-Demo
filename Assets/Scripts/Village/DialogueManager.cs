@@ -56,15 +56,23 @@ public class DialogueManager : MonoBehaviour
 
     public void StartNPCDialogue(NPCData npcData, Transform npcTransform, bool isBeforeBattle, bool openPreRhythmOnEnd = false)
     {
-        if (npcData == null || !RVOrder.Allowed(npcData.id)) return;
+        if (npcData == null) return;
 
         currentNpcData = npcData;
 
         bool hasRhythmStage = !string.IsNullOrEmpty(npcData.songId);
-        openPreRhythmAfterDialogue = openPreRhythmOnEnd && hasRhythmStage;
+        bool waiting = hasRhythmStage && !RVOrder.Allowed(npcData.id);
+        openPreRhythmAfterDialogue = openPreRhythmOnEnd && hasRhythmStage && !waiting;
 
-        // Dân làng không có bài nhạc luôn đọc dialogueBefore; NPC có bài nhạc chọn theo trạng thái đã thắng hay chưa
+        // A conversation is always available. Only the challenge depends on quest order.
         string[] lines = (!hasRhythmStage || isBeforeBattle) ? npcData.dialogueBefore : npcData.dialogueAfter;
+        if (waiting)
+        {
+            string next = GameDatabase.GetNPC(RVOrder.Next?.targetNpcId)?.name ?? "người giao nhiệm vụ";
+            string greeting = string.IsNullOrWhiteSpace(npcData.dialogueLocked)
+                ? "Gặp {next} trước nhé. Xong rồi mình cùng chơi một bản!" : npcData.dialogueLocked;
+            lines = new[] { greeting.Replace("{next}", next) };
+        }
 
         if (lines == null || lines.Length == 0)
         {
@@ -87,7 +95,7 @@ public class DialogueManager : MonoBehaviour
             Sprite[] sprites = LoadSortedAvatarSprites(npcData.avatar);
             if (sprites.Length > 0)
             {
-                int targetIdx = (!hasRhythmStage || isBeforeBattle) ? beforeBattleExpression : afterBattleExpression;
+                int targetIdx = (waiting || !hasRhythmStage || isBeforeBattle) ? beforeBattleExpression : afterBattleExpression;
                 imgNpcAvatar.sprite = sprites[Mathf.Clamp(targetIdx, 0, sprites.Length - 1)];
                 imgNpcAvatar.color = Color.white;
                 imgNpcAvatar.preserveAspect = true;

@@ -48,13 +48,14 @@ public class RhythmManager : MonoBehaviour
     [Header("Tham Chiếu UI Phải (Avatar & Thoại Đối Thủ)")]
     public Image imgOpponentAvatar;
     public TextMeshProUGUI txtOpponentDialogue;
-    [Header("Biểu Cảm Đối Thủ (0 = trái cùng ... 4 = phải cùng)")]
-    [SerializeField] private bool tintAvatarWithEventColor = false;
-    [SerializeField] private int feverExpression = 4;
-    [SerializeField] private int trapExpression = 2;
-
+    // Sprite Editor order, left to right. The same five poses are used by all six NPCs.
+    private enum Pose { Neutral = 0, Laugh = 1, Smirk = 2, Surprised = 3, Gentle = 4 }
     private Sprite[] opponentSprites = new Sprite[0];
-    private int currentEventExpression = 0;
+    private RhythmDialogue dialogue;
+    private string sectionLine = "";
+    private int perfectStreak, missStreak;
+    private float reactionUntil;
+    private bool reacting;
 
     [Header("Kết Nối Màn Hình Kết Quả")]
     public ResultController resultController;
@@ -160,6 +161,8 @@ public class RhythmManager : MonoBehaviour
             musicSource.volume = SettingsManager.Current.musicVolume;
         }
         // 3. Nạp dải 5 biểu cảm của NPC (sắp xếp trái -> phải theo rect.x)
+        dialogue = npcData?.rhythmDialogue;
+        if (txtOpponentDialogue != null) txtOpponentDialogue.text = "";
         opponentSprites = npcData != null ? LoadSortedAvatarSprites(npcData.avatar) : new Sprite[0];
         if (imgOpponentAvatar != null)
         {
@@ -167,7 +170,6 @@ public class RhythmManager : MonoBehaviour
             {
                 imgOpponentAvatar.enabled = true;
                 imgOpponentAvatar.preserveAspect = true;
-                currentEventExpression = 0;
                 SetOpponentExpression(0);
             }
             else
@@ -205,9 +207,9 @@ public class RhythmManager : MonoBehaviour
         UpdateFeverTimer(Time.deltaTime);
         SpawnUpcomingNotes(songTime);
         HandleInput(songTime);
-        UpdateOpponentEvents(songTime);
         UpdateHeldNotes(songTime);
         UpdateActiveNotes(songTime);
+        UpdateOpponentEvents(songTime);
         CheckSongFinished(songTime);
 
 #if UNITY_EDITOR
@@ -360,6 +362,7 @@ public class RhythmManager : MonoBehaviour
             missCount++;
             AddFeverCharge(-30f);
             if (isFeverActive) EndFever();
+            RecordMistake(true);
 
             SFXManager.Instance?.PlayTrap();
             UpdateStatsUI();
@@ -381,13 +384,13 @@ public class RhythmManager : MonoBehaviour
                 {
                     perfectCount++;
                     SFXManager.Instance?.PlayPerfect();
-                    RegisterHit(150, 8f, "HOLD PERFECT!", new Color(1f, 0.85f, 0.2f));
+                    RegisterHit(150, 8f, "HOLD PERFECT!", new Color(1f, 0.85f, 0.2f), perfectHead: true);
                 }
                 else
                 {
                     goodCount++;
                     SFXManager.Instance?.PlayGood();
-                    RegisterHit(80, 4f, "HOLD GOOD", new Color(0.3f, 0.9f, 0.4f));
+                    RegisterHit(80, 4f, "HOLD GOOD", new Color(0.3f, 0.9f, 0.4f), perfectHead: false);
                 }
             }
             else
@@ -404,13 +407,13 @@ public class RhythmManager : MonoBehaviour
         {
             perfectCount++;
             SFXManager.Instance?.PlayPerfect();
-            RegisterHit(300, 10f, "PERFECT!", new Color(1f, 0.85f, 0.2f));
+            RegisterHit(300, 10f, "PERFECT!", new Color(1f, 0.85f, 0.2f), perfectHead: true);
         }
         else if (minDiff <= goodWindow)
         {
             goodCount++;
             SFXManager.Instance?.PlayGood();
-            RegisterHit(150, 5f, "GOOD", new Color(0.3f, 0.9f, 0.4f));
+            RegisterHit(150, 5f, "GOOD", new Color(0.3f, 0.9f, 0.4f), perfectHead: false);
         }
         else
         {
@@ -541,7 +544,7 @@ public class RhythmManager : MonoBehaviour
             txtFeverStatus.text = isFeverActive ? "FEVER x2 ĐIỂM!" : $"FEVER {Mathf.RoundToInt(feverCharge)}%";
     }
 
-    private void RegisterHit(int basePoints, float feverGain, string label, Color color)
+    private void RegisterHit(int basePoints, float feverGain, string label, Color color, bool? perfectHead = null)
     {
         combo++;
         if (combo > maxCombo) maxCombo = combo;
@@ -549,7 +552,15 @@ public class RhythmManager : MonoBehaviour
         int multiplier = isFeverActive ? 2 : 1;
         score += (basePoints + combo * 10) * multiplier;
 
+        bool wasFever = isFeverActive;
         AddFeverCharge(feverGain);
+        missStreak = 0;
+        // Count heads only. A successful hold release is not a second Perfect.
+        if (perfectHead.HasValue) perfectStreak = perfectHead.Value ? perfectStreak + 1 : 0;
+        if (!wasFever && isFeverActive)
+            React(Pose.Surprised, dialogue?.fever);
+        else if (!isFeverActive && perfectHead == true && perfectStreak == 5)
+            React(Pose.Laugh, dialogue?.perfect);
         UpdateStatsUI();
         ShowJudgment(isFeverActive ? $"{label} (x2)" : label, color);
     }
@@ -559,6 +570,7 @@ public class RhythmManager : MonoBehaviour
         missCount++;
         combo = 0;
         AddFeverCharge(-15f);
+        RecordMistake(false);
         SFXManager.Instance?.PlayMiss();
         UpdateStatsUI();
         ShowJudgment(customLabel, new Color(1f, 0.3f, 0.3f));
@@ -572,31 +584,48 @@ public class RhythmManager : MonoBehaviour
     }
     #endregion
 
+    private void RecordMistake(bool trap)
+    {
+        perfectStreak = 0;
+        missStreak++;
+        if (trap || missStreak >= 3)
+            React(Pose.Smirk, trap ? dialogue?.trap : dialogue?.miss);
+    }
+
+    private void React(Pose pose, string text)
+    {
+        reacting = true;
+        reactionUntil = Elapsed + 2.2f;
+        SetOpponentExpression((int)pose);
+        if (txtOpponentDialogue != null)
+            txtOpponentDialogue.text = string.IsNullOrWhiteSpace(text) ? sectionLine : text;
+    }
+
     private void UpdateOpponentEvents(float songTime)
     {
-        if (currentChart?.opponentEvents == null) return;
-
-        while (nextEventIndex < currentChart.opponentEvents.Count &&
-               currentChart.opponentEvents[nextEventIndex].time <= songTime)
+        // Keep chart timing, but never let a timed line interrupt a live reaction.
+        var events = currentChart?.opponentEvents;
+        bool changed = false;
+        while (events != null && nextEventIndex < events.Count && events[nextEventIndex].time <= songTime)
         {
-            OpponentEventData ev = currentChart.opponentEvents[nextEventIndex];
-
-            int exprIndex = ev.expression >= 0
-                ? ev.expression
-                : MapColorHexToExpression(ev.colorHex, nextEventIndex);
-
-            currentEventExpression = exprIndex;
-            SetOpponentExpression(exprIndex);
-
-            if (tintAvatarWithEventColor && imgOpponentAvatar != null && ColorUtility.TryParseHtmlString(ev.colorHex, out Color parsedColor))
-                imgOpponentAvatar.color = parsedColor;
-
-            if (txtOpponentDialogue != null && !string.IsNullOrEmpty(ev.dialogue))
-                txtOpponentDialogue.text = ev.dialogue;
-
+            var ev = events[nextEventIndex];
+            var lines = dialogue?.sections;
+            string line = lines != null && nextEventIndex < lines.Length ? lines[nextEventIndex] : null;
+            sectionLine = string.IsNullOrWhiteSpace(line) ? ev.dialogue ?? "" : line;
             nextEventIndex++;
+            changed = true;
+        }
+        if (reacting && Elapsed < reactionUntil) return;
+        if (reacting || changed || wasShowingFever != isFeverActive)
+        {
+            reacting = false;
+            wasShowingFever = isFeverActive;
+            SetOpponentExpression((int)(isFeverActive ? Pose.Surprised : Pose.Neutral));
+            if (txtOpponentDialogue != null) txtOpponentDialogue.text = sectionLine;
         }
     }
+
+    private bool wasShowingFever;
 
     private void ShowJudgment(string text, Color color)
     {
@@ -671,20 +700,5 @@ public class RhythmManager : MonoBehaviour
         int safeIdx = Mathf.Clamp(index, 0, opponentSprites.Length - 1);
         imgOpponentAvatar.sprite = opponentSprites[safeIdx];
         imgOpponentAvatar.color = Color.white;
-    }
-
-    private int MapColorHexToExpression(string colorHex, int fallbackOrder)
-    {
-        if (!string.IsNullOrEmpty(colorHex))
-        {
-            switch (colorHex.Trim().ToUpperInvariant())
-            {
-                case "#4EA8DE": return 0; // Mở đầu
-                case "#FFCA3A": return 1; // Bắt đầu nóng lên
-                case "#FF595E": return 2; // Cao trào
-                case "#8AC926": return 3; // Đoạn kết
-            }
-        }
-        return fallbackOrder % Mathf.Max(1, opponentSprites.Length);
     }
 }

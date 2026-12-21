@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 // Dialogue, dance and rhythm have their own cameras.
 internal sealed class VillageCameraControl
 {
-    const float MinPitch = 3f, MaxPitch = 74f;
+    const float MinPitch = 20f, MaxPitch = 60f;
     const float MinRange = 3.6f, MaxRange = 17f;
     readonly CinemachineFollow follow;
     readonly Transform player;
@@ -26,7 +26,7 @@ internal sealed class VillageCameraControl
             follow = body;
             var angles = body.transform.eulerAngles;
             targetYaw = yaw = homeYaw = angles.y;
-            targetPitch = pitch = homePitch = angles.x;
+            targetPitch = pitch = homePitch = 35f;
             targetRange = range = clearance = homeRange = body.FollowOffset.magnitude;
             // Tighter tracking keeps the character in the frame while sprinting close up.
             body.TrackerSettings.PositionDamping = new Vector3(.26f, .48f, .26f);
@@ -96,7 +96,7 @@ internal sealed class VillageCameraControl
         Vector3 back = look * Vector3.back;
         // Probe from chest height. Keep the original wide shot, lift the aim on close-ups.
         Vector3 pivot = Vector3.up * .98f;
-        float lift = Mathf.Max(Mathf.InverseLerp(homeRange, MinRange, range), 1f-Mathf.SmoothStep(0,1,Mathf.InverseLerp(3,18,pitch)));
+        float lift = Mathf.InverseLerp(homeRange, MinRange, range);
         Vector3 offset = back * range + pivot * lift;
         Vector3 ray = offset - pivot;
         float length = ray.magnitude;

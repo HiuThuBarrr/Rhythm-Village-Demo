@@ -138,6 +138,19 @@
       "avatar": "avt_truong",
       "songId": "stage_01",
       "linkedQuestId": "quest_001",
+      "dialogueLocked": "Anh em mình cứ từ từ. Gặp {next} trước rồi ghé anh nhé!",
+      "rhythmDialogue": {
+        "sections": [
+          "Ngồi xuống đi, nghe tiếng đàn này.",
+          "Ừ, cứ thong thả như thế.",
+          "Đoạn này để tiếng trống dẫn đường.",
+          "Nốt cuối rồi, cùng anh ngân nhé!"
+        ],
+        "perfect": "Mượt đấy, em zai!",
+        "fever": "Ôi, đàn của anh cũng rung theo!",
+        "miss": "Vội thế? Đợi tiếng trống đã.",
+        "trap": "Nốt đỏ thì để anh lo!"
+      },
       "dialogueBefore": [
         "Nhìn cái abata mày buồn nôn! Hỏi Cộng Hưởng Tâm Thức à? Anh em đến với nhau bằng tình cảm em ạ, không quan trọng chuyện đàn hát đâu. Không có âm nhạc cũng chỉ là một tai nạn nhỏ vui vẻ thôi mà!",
         "Nói thật là anh sợ nhất những người âm thầm, đến cái đi luôn. Giờ em lại tự ý gõ nhịp trước mặt anh thế này...",
@@ -156,6 +169,19 @@
       "avatar": "avt_banh",
       "songId": "stage_02",
       "linkedQuestId": "quest_002",
+      "dialogueLocked": "Muốn múa cùng anh à? Gặp {next} trước đi, anh đợi ở cối xay!",
+      "rhythmDialogue": {
+        "sections": [
+          "Cối xay quay rồi, vào nhịp thôi!",
+          "Lắc vai theo tiếng bass nào.",
+          "Đến đoạn đảo chân rồi đấy!",
+          "Chốt một vòng cuối nhé!"
+        ],
+        "perfect": "Đúng bài của anh rồi!",
+        "fever": "Ảo thật! Chân anh theo không kịp!",
+        "miss": "Chân trái đi trước tay rồi à?",
+        "trap": "Đỏ là dừng, em ơi!"
+      },
       "dialogueBefore": [
         "Ảo thật đấy! Đứng im giữ Hiệp ước Im Lặng mỏi cả lưng rồi, tự nhiên em đi qua gõ nhịp cái gì thế?",
         "Anh không hề nhớ múa quạt đâu nhé! Thôi thôi, em đừng có bốc phét, đừng có mồm điêu đi. Ối, sao tự nhiên bật beat 999 Đoá Hồng lên rồi?!",
@@ -174,6 +200,19 @@
       "avatar": "avt_honghoa",
       "songId": "stage_03",
       "linkedQuestId": "quest_003",
+      "dialogueLocked": "Muốn vào giáo phái cũng phải có thứ tự. Đi gặp {next} trước nhé!",
+      "rhythmDialogue": {
+        "sections": [
+          "Nghe ba tiếng trống của ta!",
+          "Gõ cho cả làng cùng nghe nào.",
+          "Trống dồn rồi, giữ chắc tay!",
+          "Hồi trống cuối, lên nào!"
+        ],
+        "perfect": "Khá lắm, truyền nhân!",
+        "fever": "Ối! Trống tự đánh luôn rồi!",
+        "miss": "Đánh trống hay đếm mây đấy?",
+        "trap": "Bẫy đỏ của ta đấy!"
+      },
       "dialogueBefore": [
         "Chờ đã, chờ đã! Làng này đã lập Hiệp ước Im Lặng rồi, em đừng có thấy ăn thì tìm đến, thấy đòn thì chạy đi mà đòi phá xích dàn loa của anh.",
         "Xã hội này chỉ có làm, chịu khó, cần cù thì bù siêng năng. Chỉ có làm thì mới có ăn! Còn mấy tiếng gõ vô tri đó không đánh thức được ngọn lửa đã tắt đâu.",
@@ -192,6 +231,19 @@
       "avatar": "avt_phuonghang",
       "songId": "stage_04",
       "linkedQuestId": "quest_004",
+      "dialogueLocked": "Chị còn cả chuyện dài để kể. Em gặp {next} trước rồi về đây nghe chị!",
+      "rhythmDialogue": {
+        "sections": [
+          "Chị hát trước, em bắt nhịp nhé.",
+          "Nghe kỹ chỗ chị lấy hơi.",
+          "Đến điệp khúc rồi, em ơi!",
+          "Câu cuối, đừng buông tay vội!"
+        ],
+        "perfect": "Đúng từng chữ, chị thích!",
+        "fever": "Trời ơi, em hát bè với chị à?",
+        "miss": "Em mải nghe chị kể chuyện hả?",
+        "trap": "Chị đã bảo né màu đỏ mà!"
+      },
       "dialogueBefore": [
         "Chị không muốn nhiều chuyện, nhưng mà chuyện nhiều nên chị phải nói! Em từ đâu tới mà dám gõ nhịp phá vỡ sự yên tĩnh của hồ nước nóng vậy?",
         "Đừng thấy hoa nở mà ngỡ xuân về nha quý dzị! Nếu Cộng Hưởng Tâm Thức thức dậy, nỗi buồn của chị sẽ lan ra cả làng mất.",
@@ -210,6 +262,19 @@
       "avatar": "avt_sungado",
       "songId": "stage_05",
       "linkedQuestId": "quest_005",
+      "dialogueLocked": "Trên này gió to lắm. Gặp {next} trước đi, anh giữ chỗ bên bếp cho!",
+      "rhythmDialogue": {
+        "sections": [
+          "Lạnh không? Gõ cho ấm tay đi!",
+          "Nghe tiếng vọng sau sườn núi.",
+          "Đỉnh núi ngay trước mặt rồi!",
+          "Thêm một nhịp qua đèo nào!"
+        ],
+        "perfect": "Đều tay phết đấy!",
+        "fever": "Ôi trời, tuyết cũng nhảy theo!",
+        "miss": "Rét quá cứng tay rồi à?",
+        "trap": "Né tảng băng đỏ kia!"
+      },
       "dialogueBefore": [
         "Ôi trời ơi, nói thật với anh em là trên đỉnh tuyết Cao Bằng này lạnh lắm, nhưng nó giữ cho cái đầu ta không bị nóng nảy như cái đêm định mệnh năm xưa.",
         "Cậu đòi lấy chìa khóa Sân khấu trung tâm bằng cái nhạc cụ cũ đó hả? Sợ quá, sợ quá, phải ban nó thôi!",
@@ -228,6 +293,19 @@
       "avatar": "avt_emtippy",
       "songId": "stage_06",
       "linkedQuestId": "quest_006",
+      "dialogueLocked": "Sân khấu chưa đủ tiếng đàn. Hãy gặp {next} trước khi quay lại đây.",
+      "rhythmDialogue": {
+        "sections": [
+          "Cho ta nghe giai điệu của làng.",
+          "Các bè đã bắt đầu hòa làm một.",
+          "Nghe kỹ, ta sẽ đổi nhịp.",
+          "Hãy cùng ta kết bản hòa tấu!"
+        ],
+        "perfect": "Xứng đáng bước lên sân khấu!",
+        "fever": "Không thể nào! Cả làng đang hát!",
+        "miss": "Ngươi định để ta độc tấu sao?",
+        "trap": "Sắc đỏ ấy là nốt lặng!"
+      },
       "dialogueBefore": [
         "Dừng lại ngay, kẻ ngoại lai! Ta thấy nhạc cụ cổ trên tay ngươi đang phát sáng. Ngươi có biết Cộng Hưởng Tâm Thức từng suýt hủy hoại ngôi làng này không?",
         "Ngươi đã đánh thức cả 5 người dưới làng... khá lắm, đúng là không phải dạng vừa đâu!",

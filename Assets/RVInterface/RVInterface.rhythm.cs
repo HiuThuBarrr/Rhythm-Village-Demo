@@ -158,7 +158,7 @@ public partial class RVInterface
             Hit("Retry",64,920,328,81,result.OnReplayClicked);
             Hit("Village",1224,920,632,81,result.OnReturnVillageClicked);
         }else{
-            Portrait(Face(GameDatabase.GetNPC(GameSession.SelectedNpcId),0),1376,336,368,314);
+            Portrait(Face(GameDatabase.GetNPC(GameSession.SelectedNpcId),4),1376,336,368,314);
             Label("Mục tiêu   "+Num(GameSession.MinScoreToPass),570,481,503,63,26,Gold);
             Hit("Village",64,920,328,81,result.OnReturnVillageClicked);
             Hit("Retry",1264,920,592,81,result.OnReplayClicked);

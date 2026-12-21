@@ -42,6 +42,16 @@ public class MapLocationData
 }
 
 [Serializable]
+public class RhythmDialogue
+{
+    public string[] sections;
+    public string perfect;
+    public string fever;
+    public string miss;
+    public string trap;
+}
+
+[Serializable]
 public class NPCData
 {
     public string id;
@@ -49,6 +59,8 @@ public class NPCData
     public string avatar; // Tên file ảnh trong Resources/Icons/ (VD: "avt_bob")
     public string songId;
     public string linkedQuestId;
+    public string dialogueLocked;
+    public RhythmDialogue rhythmDialogue;
     public string[] dialogueBefore;
     public string[] dialogueAfter;
     public string rewardItemId;

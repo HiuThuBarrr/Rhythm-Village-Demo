@@ -38,11 +38,6 @@ public class PlayerMovement25D : MonoBehaviour
         controller.skinWidth=.045f;
         controller.minMoveDistance=0;controller.stepOffset=.34f;
         if(animator)animator.applyRootMotion=false;
-        if(animator && animator.isHuman){
-            legs=new[]{new Limb(animator,true),new Limb(animator,false)};
-            pelvis=animator.GetBoneTransform(HumanBodyBones.Hips);
-            chest=animator.GetBoneTransform(HumanBodyBones.Chest);
-        }
         spawn=transform.position;
 
         if (orbitCam != null)
@@ -116,49 +111,11 @@ public class PlayerMovement25D : MonoBehaviour
         }
     }
 
-    sealed class Limb {
-        public Transform upper,knee,foot;
-        public float length1,length2;
-        public Quaternion flat;
-        public Limb(Animator anim,bool left){
-            upper=anim.GetBoneTransform(left?HumanBodyBones.LeftUpperLeg:HumanBodyBones.RightUpperLeg);
-            knee=anim.GetBoneTransform(left?HumanBodyBones.LeftLowerLeg:HumanBodyBones.RightLowerLeg);
-            foot=anim.GetBoneTransform(left?HumanBodyBones.LeftFoot:HumanBodyBones.RightFoot);
-            length1=Vector3.Distance(upper.position,knee.position);
-            length2=Vector3.Distance(knee.position,foot.position);
-            flat=Quaternion.Inverse(anim.transform.rotation)*foot.rotation;
-        }
-        // Two fixed segments, bending towards the toe. Never scale a bone.
-        public void Plant(Vector3 target,Transform body,float blend,float pitch){
-            Vector3 from=upper.position,delta=target-from;
-            float d=Mathf.Clamp(delta.magnitude,Mathf.Abs(length1-length2)+.01f,length1+length2-.003f);
-            var axis=delta.normalized;
-            var pole=Vector3.ProjectOnPlane(body.forward,axis).normalized;
-            float x=(length1*length1-length2*length2+d*d)/(2*d);
-            var bend=from+axis*x+pole*Mathf.Sqrt(Mathf.Max(.0001f,length1*length1-x*x));
-            var q=Quaternion.FromToRotation(knee.position-from,bend-from);
-            upper.rotation=Quaternion.Slerp(Quaternion.identity,q,blend)*upper.rotation;
-            q=Quaternion.FromToRotation(foot.position-knee.position,from+axis*d-knee.position);
-            knee.rotation=Quaternion.Slerp(Quaternion.identity,q,blend)*knee.rotation;
-            foot.rotation=Quaternion.Slerp(foot.rotation,body.rotation*Quaternion.Euler(pitch,0,0)*flat,blend);
-        }
-    }
-    Transform pelvis,chest;
-    Limb[] legs;
     Vector3 spawn,planar;
-    float phase,blend,run,airTime,landing,lastFloor=-10,jumpUntil=-10;
+    float phase,run,airTime,lastFloor=-10,jumpUntil=-10;
     bool airborne,walking;
     int count;
     readonly RaycastHit[] contacts=new RaycastHit[12];
-    float Floor(Vector3 foot){
-        int n=Physics.RaycastNonAlloc(foot+Vector3.up*.52f,Vector3.down,contacts,1.15f,~0,QueryTriggerInteraction.Ignore);
-        float dy=-1;
-        for(int i=0;i<n;i++){
-            var hit=contacts[i];if(hit.transform.root==transform.root||hit.normal.y<.63f)continue;
-            dy=Mathf.Max(dy,hit.point.y-transform.position.y);
-        }
-        return dy<-.38f?0:Mathf.Min(dy,.25f);
-    }
     // Sample only stable, wide ground. Keep several earlier positions in case the
     // newest point is on the wrong side of a gap or a moving obstacle.
     readonly Vector3[] trail=new Vector3[16];
@@ -232,7 +189,7 @@ public class PlayerMovement25D : MonoBehaviour
         CinemachineCore.OnTargetObjectWarped(transform,transform.position-origin);
         if(isDancingAndOrbiting)StopDanceAndOrbit();
         planar=velocity=Vector3.zero;
-        run=blend=airTime=landing=holdTime=groundTime=blockedTime=submergedTime=0;
+        run=airTime=holdTime=groundTime=blockedTime=submergedTime=0;
         airborne=walking=false;lastFloor=jumpUntil=-10;
         if(animator){animator.speed=1;animator.SetFloat("Speed",0);animator.CrossFade("Idle",.1f);}
     }
@@ -281,7 +238,7 @@ public class PlayerMovement25D : MonoBehaviour
         for(int i=0;i<steps;i++)flags|=controller.Move(displacement/steps);
         if((flags&CollisionFlags.Above)!=0&&velocity.y>0)velocity.y=0;
         if(controller.isGrounded&&velocity.y<=0){
-            if(airborne&&airTime>.13f){landing=.165f;RVSound.Cue("ACT_LAND",.38f);RVSound.Step(transform.position,0,.21f);}
+            if(airborne&&airTime>.13f){RVSound.Cue("ACT_LAND",.38f);RVSound.Step(transform.position,0,.21f);}
             airborne=false;velocity.y=-2;airTime=0;
             groundTime+=dt;
             if(can)RecordGround(transform.position);
@@ -298,11 +255,9 @@ public class PlayerMovement25D : MonoBehaviour
         float travel=Mathf.Min(delta.magnitude,dt*6);
         bool moving=can&&!airborne&&travel>dt*.15f;
         if(animator){
-            animator.SetFloat("Speed",moving?1:0,.055f,dt);
+            animator.SetFloat("Speed", moving ? 1f : 0f);
             animator.speed=moving?Mathf.Lerp(.84f,1.23f,run):1;
         }
-        landing=Mathf.Max(0,landing-dt);
-        blend=Mathf.MoveTowards(blend,moving||airborne||landing>0?1:0,dt*10);
         if(moving){
             if(!walking)phase=Mathf.Floor(phase)+.44f;
             float before=phase;
@@ -315,40 +270,5 @@ public class PlayerMovement25D : MonoBehaviour
         }
         if(walking&&!moving&&can&&controller.isGrounded&&run>.5f)RVSound.Cue("ACT_STOP",.14f);
         walking=moving;
-    }
-    void LateUpdate(){
-        if(legs==null||isDancingAndOrbiting||!animator.enabled)return;
-        // Fade the stride into a planted stance, not back into a frozen walk pose.
-        float stride=Mathf.SmoothStep(0f,1f,blend);
-        float spring=Mathf.Sin(Mathf.PI*landing/.165f);
-        float tuck=airborne?Mathf.Clamp01(airTime*8):0;
-        float cycle=phase*Mathf.PI*2;
-        float bob=-.054f-.026f*Mathf.Cos(cycle)-spring*.11f;
-        var local=transform.InverseTransformPoint(pelvis.position);
-        local.x=Mathf.Clamp(local.x,-.036f,.036f);
-        local.y=Mathf.Lerp(Mathf.Clamp(local.y,.84f,.88f),.87f+bob,stride);
-        local.z=Mathf.Lerp(Mathf.Clamp(local.z,-.04f,.04f),.01f,stride);
-        pelvis.position=transform.TransformPoint(local);
-        if(chest)chest.rotation=Quaternion.AngleAxis(blend*(6*run+9*spring+6*tuck),transform.right)*chest.rotation;
-        for(int i=0;i<2;i++){
-            float u=Mathf.Repeat((phase-i)*.5f,1);
-            float stance=Mathf.Lerp(.43f,.285f,run);
-            float swing=Mathf.Clamp01((u-stance)/(1-stance));
-            float arch=Mathf.Sin(Mathf.PI*swing);
-            float reach=stance*Mathf.Lerp(.91f,1.26f,run);
-            float z=u<stance?reach*(1-2*u/stance):Mathf.Lerp(-reach,reach,Mathf.SmoothStep(0,1,swing));
-            float y=.12f+arch*(.19f+.16f*run);
-            float pitch=arch*36-9*Mathf.Sin(2*Mathf.PI*u);
-            if(airborne){z=Mathf.Lerp(z,i==0?.25f:-.29f,tuck);y+=tuck*(i==0?.24f:.13f);pitch=22*tuck;}
-            if(!airborne){
-                z=Mathf.Lerp(.015f,z,stride);
-                y=Mathf.Lerp(.12f,y,stride);
-                pitch*=stride;
-            }
-            float width=Mathf.Lerp(.118f,.098f,stride);
-            var goal=transform.TransformPoint(i==0?-width:width,0,z);
-            goal.y+=y+(airborne?0:Floor(goal));
-            legs[i].Plant(goal,transform,1f,pitch);
-        }
     }
 }

@@ -16,7 +16,6 @@ public partial class RVInterface
     bool hardChoice;
     int tab;
     void VillageTick(){
-        RefreshResidents();
         if(ready&&ready.IsOpen){
             if(screen!="Ready")Ready();
             else if(keys!=null){
@@ -59,43 +58,13 @@ public partial class RVInterface
         Label("ESC",1774,41,82,53,18,Soft,true);
         Hit("Close",1774,41,82,53,village.CloseMenu);
     }
-    CanvasGroup shortcutBar;
-    float lastShortcutInput;
-    const float HintDelay=3f, HintFade=1.15f;
     void BuildHudArt(){
-        // The original illustration has an empty band through its middle.
-        // Split it there so only the shortcuts and their lower gradient fade.
-        void Half(Transform parent,Image.OriginVertical from){
-            var art=Img("Hud",0,0,1920,1080,parent);
-            art.type=Image.Type.Filled;
-            art.fillMethod=Image.FillMethod.Vertical;
-            art.fillOrigin=(int)from;
-            art.fillAmount=.5f;
-        }
-        Half(page,Image.OriginVertical.Top);
-        var bottom=Box(page,"Phím tắt",0,0,1920,1080);
-        shortcutBar=bottom.gameObject.AddComponent<CanvasGroup>();
-        Half(bottom,Image.OriginVertical.Bottom);
-        lastShortcutInput=Time.unscaledTime;
-        Hit("Inventory",1362,945,143,78,()=>village.OpenMenu(1),bottom);
-        Hit("Map",1510,945,127,78,()=>village.OpenMenu(2),bottom);
-        Hit("Menu",1645,945,209,78,()=>village.OpenMenu(3),bottom);
-    }
-
-    void UpdateShortcuts(){
-        var pad=UnityEngine.InputSystem.Gamepad.current;
-        bool active=(keys!=null && (keys.anyKey.isPressed || keys.wasUpdatedThisFrame))
-            || (mouse!=null && (mouse.delta.ReadValue().sqrMagnitude>.25f ||
-                mouse.scroll.ReadValue().sqrMagnitude>0 || mouse.leftButton.isPressed ||
-                mouse.rightButton.isPressed || mouse.middleButton.isPressed || mouse.leftButton.wasPressedThisFrame))
-            || (pad!=null && pad.leftStick.ReadValue().sqrMagnitude>.01f);
-        float now=Time.unscaledTime;
-        if(active)lastShortcutInput=now;
-        float t=Mathf.Clamp01((now-lastShortcutInput-HintDelay)/HintFade);
-        float alpha=t>0 ? 1f-Mathf.SmoothStep(0f,1f,t)
-            : Mathf.MoveTowards(shortcutBar.alpha,1f,Time.unscaledDeltaTime*9f);
-        if(shortcutBar.alpha!=alpha)shortcutBar.alpha=alpha;
-        if(shortcutBar.blocksRaycasts!=(alpha>0))shortcutBar.blocksRaycasts=alpha>0;
+        // The bottom half of the exported HUD contains baked-in key hints.
+        var art=Img("Hud",0,0,1920,1080,page);
+        art.type=Image.Type.Filled;
+        art.fillMethod=Image.FillMethod.Vertical;
+        art.fillOrigin=(int)Image.OriginVertical.Top;
+        art.fillAmount=.5f;
     }
 
     void Hud(){
@@ -126,7 +95,6 @@ public partial class RVInterface
         else mission.text="Bạn đã hoàn thành hành trình.";
     }
     void UpdateHud(){
-        UpdateShortcuts();
         if(!player)return;
         MiniTick();
         NPCInteract close=null;
@@ -147,10 +115,9 @@ public partial class RVInterface
         prompt.anchoredPosition=new Vector2(left,-top);
         string name=GameDatabase.GetNPC(close.NpcId)?.name;
         if(whoNear!=name){
-            bool can=RVOrder.Allowed(close.NpcId);
-            nearText.text=can?"Trò chuyện với "+name:"Gặp "+GameDatabase.GetNPC(Quest?.targetNpcId)?.name+" trước";
-            nearText.color=C(can?Cream:Gold);whoNear=name;
-            RVSound.Cue(can?"DL_HINT":"UI_LOCKED",.23f);
+            nearText.text="Trò chuyện với "+name;
+            whoNear=name;
+            RVSound.Cue("DL_HINT",.23f);
         }
     }
     string whoNear;

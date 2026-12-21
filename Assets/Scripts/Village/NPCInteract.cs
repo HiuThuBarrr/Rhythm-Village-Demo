@@ -80,7 +80,6 @@ public class NPCInteract : MonoBehaviour
 
         if (InRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
-            if(!RVOrder.Allowed(npcId)){RVSound.Cue("UI_LOCKED",.26f);return;}
             NPCData npcData = GameDatabase.GetNPC(npcId);
             if (npcData == null)
             {

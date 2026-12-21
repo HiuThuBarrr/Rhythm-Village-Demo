@@ -7,7 +7,7 @@ public partial class RVInterface {
     Transform landscape;
     RenderTexture backdrop,atlas;
     RawImage veil;
-    Material frosted,lockedSkin;
+    Material frosted;
     bool panoramic;
     Vector3 look,eye;
     const int Xspan=160,Zspan=108;
@@ -30,7 +30,6 @@ public partial class RVInterface {
             Panorama();
         }else {
             landscape=GameObject.Find("Map_Island_NoNPC")?.transform;
-            RefreshResidents();
         }
         if(landscape){
             VillageTerrain.Prepare(landscape,panoramic,sceneCam);
@@ -50,29 +49,6 @@ public partial class RVInterface {
         frosted=new Material(Resources.Load<Shader>("RV/Frost"));veil.material=frosted;veil.raycastTarget=false;veil.enabled=false;veil.transform.SetAsFirstSibling();
         veil.rectTransform.anchorMin=veil.rectTransform.anchorMax=veil.rectTransform.pivot=new Vector2(.5f,.5f);
         veil.rectTransform.anchoredPosition=Vector2.zero;
-    }
-    // Swap only the renderer slots. Never edit the imported skin or the shared rig.
-    readonly System.Collections.Generic.Dictionary<Renderer,Material[]> originalSkins = new();
-    int lastProgress = -1;
-    void RefreshResidents(){
-        if(lastProgress==Save.completedQuests.Count)return;
-        lastProgress=Save.completedQuests.Count;
-        whoNear=null;
-        foreach(var n in residents){
-            if(!n)continue;
-            bool visible=RVOrder.Allowed(n.NpcId);
-            foreach(var r in n.GetComponentsInChildren<Renderer>(true)){
-                if(!(r is SkinnedMeshRenderer || r is MeshRenderer))continue;
-                if(visible){
-                    if(originalSkins.Remove(r,out var original))r.sharedMaterials=original;
-                }else if(!originalSkins.ContainsKey(r)){
-                    if(!lockedSkin)lockedSkin=new Material(Resources.Load<Shader>("RV/Locked")){name="Locked NPC"};
-                    var slots=r.sharedMaterials;
-                    originalSkins.Add(r,slots);
-                    r.sharedMaterials=Enumerable.Repeat(lockedSkin,slots.Length).ToArray();
-                }
-            }
-        }
     }
     void Panorama(){
         float drift=Config.reduceShakeAndFlash?0:Mathf.Sin(Time.unscaledTime*.085f)*(title?8f:2f);
@@ -127,7 +103,6 @@ public partial class RVInterface {
         if(backdrop){backdrop.Release();Destroy(backdrop);}
         if(output)Destroy(output.gameObject);
         if(frosted)Destroy(frosted);
-        if(lockedSkin)Destroy(lockedSkin);
         if(atlas){atlas.Release();Destroy(atlas);}
     }
     void ToTitle(){
