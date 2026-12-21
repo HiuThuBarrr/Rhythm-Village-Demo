@@ -1,9 +1,19 @@
-HUONG DAN TAI FILE MAP BI BO QUA TREN GITHUB
-============================================
+BẢN ĐỒ RHYTHM VILLAGE • Hoang-fix-full
 
-File map 3D nang 150.54 MB (vuot gioi han 100 MB cua GitHub) nen khong day len repo.
-De game chay dung va khong mat lien ket trong VillageScene, hay lam dung thu tu sau:
+Nhánh này lưu Map_Island_NoNPC.fbx bằng Git LFS. Đóng Unity trước khi chuyển nhánh.
+Nếu GitHub Desktop đã tải đủ file (157.853.132 byte), mở dự án luôn.
+Nếu file chỉ có vài dòng chữ, cài Git LFS và chạy tại thư mục gốc của dự án
 
+    git lfs install
+    git lfs pull
+
+Kiểm tra Assets/Resources/Models/Map_Island_NoNPC.fbx và giữ nguyên file .meta bên cạnh.
+SHA-256 của FBX
+0db609d46d6d1e03878de57350065317a48046b4925d62489c106693c4046cd3
+
+Mở bằng Unity 6000.3.22f1, chọn Assets/Scenes/TitleScene.unity rồi nhấn Play.
+
+DỰ PHÒNG KHI TẢI ZIP THIẾU FBX HOẶC KHÔNG DÙNG ĐƯỢC LFS
 1. Tai file: Map_Island_NoNPC.fbx
    Link tai (Google Drive): https://drive.google.com/drive/folders/1NFfVNpWCS-U9LluNi53VzkN6aE0sms7E?usp=sharing
 
