@@ -14,12 +14,25 @@ public class NPCInteract : MonoBehaviour
     [SerializeField] private GameObject interactPrompt;
 
     private NPCIdleBounce bounceAnim;
-    private bool playerInRange = false;
+    private Collider nearbyPlayer;
+    private SphereCollider interactionZone;
 
+    // Disabling the controller during a rescue can skip OnTriggerExit.
+    public bool InRange {
+        get {
+            if (!nearbyPlayer || !nearbyPlayer.enabled || !interactionZone || !interactionZone.enabled) return false;
+            Vector3 centre = interactionZone.transform.TransformPoint(interactionZone.center);
+            float range = interactionZone.radius * interactionZone.transform.lossyScale.x;
+            if (nearbyPlayer.bounds.SqrDistance(centre) <= range * range) return true;
+            nearbyPlayer = null;
+            return false;
+        }
+    }
     public string NpcId => npcId;
 
     private void Awake()
     {
+        interactionZone = GetComponent<SphereCollider>();
         bounceAnim = GetComponentInChildren<NPCIdleBounce>();
         if (interactPrompt != null) interactPrompt.SetActive(false);
     }
@@ -58,15 +71,16 @@ public class NPCInteract : MonoBehaviour
         // Cập nhật ẩn/hiện trước khi return để tự tắt khi đang thoại hoặc mở Menu
         if (interactPrompt != null)
         {
-            bool shouldShow = playerInRange && !isBlocked;
+            bool shouldShow = InRange && !isBlocked && !RVInterface.Running;
             if (interactPrompt.activeSelf != shouldShow)
                 interactPrompt.SetActive(shouldShow);
         }
 
         if (isBlocked) return;
 
-        if (playerInRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        if (InRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
+            if(!RVOrder.Allowed(npcId)){RVSound.Cue("UI_LOCKED",.26f);return;}
             NPCData npcData = GameDatabase.GetNPC(npcId);
             if (npcData == null)
             {
@@ -103,11 +117,11 @@ public class NPCInteract : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player")) playerInRange = true;
+        if (other.CompareTag("Player")) nearbyPlayer = other;
     }
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Player")) playerInRange = false;
+        if (other == nearbyPlayer) nearbyPlayer = null;
     }
 }

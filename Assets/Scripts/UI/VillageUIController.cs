@@ -31,6 +31,7 @@ public class VillageUIController : MonoBehaviour
     [SerializeField] private MapTabController mapController;
     [SerializeField] private SettingsTabController settingsController;
 
+    public int ActiveTab { get; private set; }
     public bool IsMenuOpen => menuRoot != null && menuRoot.activeSelf;
 
     private void Awake()
@@ -56,10 +57,10 @@ public class VillageUIController : MonoBehaviour
         if (Keyboard.current == null) return;
 
         // Phím TAB hoặc ESC: Bật / Tắt Menu
-        if (Keyboard.current.tabKey.wasPressedThisFrame || Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (Keyboard.current.iKey.wasPressedThisFrame || Keyboard.current.tabKey.wasPressedThisFrame || Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             if (IsMenuOpen) CloseMenu();
-            else OpenMenu(1); // Mặc định mở tab Bộ sưu tập
+            else OpenMenu(Keyboard.current.escapeKey.wasPressedThisFrame?3:1);
         }
         // Phím M: Mở nhanh Bản đồ (bấm M lần nữa để đóng)
         else if (Keyboard.current.mKey.wasPressedThisFrame)
@@ -100,10 +101,12 @@ public class VillageUIController : MonoBehaviour
 
     public void SwitchTab(int tabIndex)
     {
+        ActiveTab = tabIndex;
         if (panelCollection != null) panelCollection.SetActive(tabIndex == 1);
         if (panelMap != null) panelMap.SetActive(tabIndex == 2);
         if (panelSettings != null) panelSettings.SetActive(tabIndex == 3);
 
+        if (RVInterface.Running) return;
         if (tabIndex == 1 && collectionController != null) collectionController.RefreshUI();
         if (tabIndex == 2 && mapController != null) mapController.RefreshUI();
         if (tabIndex == 3 && settingsController != null) settingsController.RefreshUI();

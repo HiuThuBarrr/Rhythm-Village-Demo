@@ -17,6 +17,7 @@ public class NPCIdleBounce : MonoBehaviour
 
     private void Start()
     {
+        squashY=.993f;stretchXZ=1f;tiltAngle=.6f;beatDuration=.94f;
         originalScale = transform.localScale;
         originalEuler = transform.localEulerAngles; // Lưu lại góc xoay ban đầu trong Scene
         StartBounceLoop();
@@ -57,7 +58,7 @@ public class NPCIdleBounce : MonoBehaviour
         punchTween?.Kill();
         transform.localScale = originalScale;
 
-        punchTween = transform.DOPunchScale(new Vector3(-0.15f, 0.28f, -0.15f), 0.35f, 5, 0.7f)
+        punchTween = transform.DOPunchScale(new Vector3(-.01f,.035f,-.01f), 0.35f, 5, 0.7f)
             .OnComplete(() =>
             {
                 transform.localScale = originalScale;

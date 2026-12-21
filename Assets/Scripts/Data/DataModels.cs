@@ -90,6 +90,7 @@ public class SettingsData
     public float masterVolume = 0.8f;
     public float musicVolume = 0.8f;
     public float sfxVolume = 0.6f;
+    public float keyVolume = 0.6f;
     public float audioOffsetMs = 0f;
     public bool reduceShakeAndFlash = false;
 }

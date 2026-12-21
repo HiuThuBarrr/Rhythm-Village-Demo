@@ -36,6 +36,14 @@ public class DialogueManager : MonoBehaviour
     private NPCData currentNpcData;
     private bool openPreRhythmAfterDialogue = false;
     private bool isTalking = false;
+    public bool Talking => isTalking;
+    public NPCData Speaker => currentNpcData;
+    public Sprite Portrait => imgNpcAvatar != null ? imgNpcAvatar.sprite : null;
+    public string Sentence { get; private set; }
+    public int LineCount { get; private set; }
+    public int LineIndex => LineCount - sentences.Count;
+    public int Visible => Mathf.FloorToInt((Time.unscaledTime-lineSince)*54f);
+    float lineSince;
     private int dialogueStartFrame = -1;
 
 
@@ -48,7 +56,7 @@ public class DialogueManager : MonoBehaviour
 
     public void StartNPCDialogue(NPCData npcData, Transform npcTransform, bool isBeforeBattle, bool openPreRhythmOnEnd = false)
     {
-        if (npcData == null) return;
+        if (npcData == null || !RVOrder.Allowed(npcData.id)) return;
 
         currentNpcData = npcData;
 
@@ -90,6 +98,7 @@ public class DialogueManager : MonoBehaviour
                 imgNpcAvatar.enabled = false;
             }
         }
+        LineCount = lines.Length;
         sentences.Clear();
         foreach (string line in lines)
         {
@@ -132,9 +141,20 @@ public class DialogueManager : MonoBehaviour
         if (!isTalking) return;
         if (Time.frameCount == dialogueStartFrame) return;
 
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            openPreRhythmAfterDialogue = false;
+            EndDialogue();
+            return;
+        }
         bool nextPressed = (Keyboard.current != null && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame))
                         || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame);
 
+        if(nextPressed && RVInterface.Running && !SettingsManager.Current.reduceShakeAndFlash && Visible < (Sentence?.Length ?? 0))
+        {
+            lineSince -= 1000f;
+            return;
+        }
         if (nextPressed)
         {
             DisplayNextSentence();
@@ -149,7 +169,9 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
-        if (txtContent != null) txtContent.text = sentences.Dequeue();
+        Sentence = sentences.Dequeue();
+        lineSince = Time.unscaledTime;
+        if (txtContent != null) txtContent.text = Sentence;
     }
 
     private void EndDialogue()
@@ -172,6 +194,7 @@ public class DialogueManager : MonoBehaviour
 
     public void ReturnControlToPlayer()
     {
+        dialogueEndFrame = Time.frameCount;
         if (dialogueCam != null) dialogueCam.Priority = 0;
         if (playerMovement != null) playerMovement.canMove = true;
     }

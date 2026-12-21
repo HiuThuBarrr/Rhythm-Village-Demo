@@ -73,6 +73,15 @@ public class RhythmManager : MonoBehaviour
     private bool isPlaying = false;
     private bool isFinished = false;
 
+    public bool Paused => isPaused;
+    public bool Finished => isFinished;
+    public int Points => score;
+    public int Chain => combo;
+    public float Charge => feverCharge;
+    public bool Fever => isFeverActive;
+    public float Elapsed => Mathf.Max(0,(float)((isPaused ? pausedAtDsp : AudioSettings.dspTime)-dspStartTime));
+    public float JudgeAt {get;private set;} = -5;
+    public string Verdict {get;private set;} = "";
     private int score = 0;
     private int combo = 0;
     private int maxCombo = 0;
@@ -116,9 +125,13 @@ public class RhythmManager : MonoBehaviour
     {
         SongData songData = GameDatabase.GetSong(GameSession.SelectedSongId);
         NPCData npcData = GameDatabase.GetNPC(GameSession.SelectedNpcId);
-        string chartToLoad = !string.IsNullOrEmpty(GameSession.SelectedChartPath)
-            ? GameSession.SelectedChartPath
-            : songData?.chartPathNormal;
+        string chartToLoad = GameSession.SelectedChartPath;
+        if (songData != null && (string.IsNullOrEmpty(chartToLoad) ||
+            (chartToLoad != songData.chartPathNormal && chartToLoad != songData.chartPathHard)))
+        {
+            chartToLoad = GameSession.IsHardMode && !string.IsNullOrEmpty(songData.chartPathHard)
+                ? songData.chartPathHard : songData.chartPathNormal;
+        }
 
         TextAsset chartAsset = !string.IsNullOrEmpty(chartToLoad) ? Resources.Load<TextAsset>(chartToLoad) : null;
         if (chartAsset != null)
@@ -134,7 +147,11 @@ public class RhythmManager : MonoBehaviour
         if (songData != null && !string.IsNullOrEmpty(songData.audioPath))
         {
             AudioClip clip = Resources.Load<AudioClip>(songData.audioPath);
-            if (clip != null) musicSource.clip = clip;
+            if (clip != null)
+            {
+                musicSource.clip = clip;
+                if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
+            }
         }
 
         if (musicSource != null)
@@ -186,9 +203,9 @@ public class RhythmManager : MonoBehaviour
         float songTime = (float)(AudioSettings.dspTime - dspStartTime) - offsetSeconds;
 
         UpdateFeverTimer(Time.deltaTime);
+        SpawnUpcomingNotes(songTime);
         HandleInput(songTime);
         UpdateOpponentEvents(songTime);
-        SpawnUpcomingNotes(songTime);
         UpdateHeldNotes(songTime);
         UpdateActiveNotes(songTime);
         CheckSongFinished(songTime);
@@ -216,6 +233,7 @@ public class RhythmManager : MonoBehaviour
     {
         if (isPaused || isFinished) return;
 
+        edges.Clear();
         isPaused = true;
         pausedAtDsp = AudioSettings.dspTime;
         pausedDuringLeadIn = pausedAtDsp < dspStartTime;
@@ -247,12 +265,13 @@ public class RhythmManager : MonoBehaviour
                 musicSource.UnPause();
         }
 
+        for(int i=0;i<4;i++)laneHeld[i]=laneActions[i].IsPressed();
         isPaused = false;
         if (panelPause != null) panelPause.SetActive(false);
         SFXManager.Instance?.PlayClick();
     }
 
-    private void OnPauseRestartClicked()
+    public void OnPauseRestartClicked()
     {
         SFXManager.Instance?.PlayClick();
         if (musicSource != null) musicSource.Stop();
@@ -262,7 +281,7 @@ public class RhythmManager : MonoBehaviour
         SceneManager.LoadScene("RhythmScene");
     }
 
-    private void OnPauseExitVillageClicked()
+    public void OnPauseExitVillageClicked()
     {
         SFXManager.Instance?.PlayClick();
         if (musicSource != null) musicSource.Stop();
@@ -273,28 +292,46 @@ public class RhythmManager : MonoBehaviour
     }
     #endregion
 
+    // Input System timestamps are in the realtime clock domain. Convert once per
+    // update to song time so a long frame does not shift a press or a hold release.
+    readonly InputAction[] laneActions = new InputAction[4];
+    readonly Queue<(int lane, bool down, double time)> edges = new(16);
+    readonly bool[] laneHeld = new bool[4];
+    void OnEnable()
+    {
+        for (int i=0; i<4; i++)
+        {
+            int lane=i;
+            var key = new InputAction("Lane"+i, InputActionType.Button, "<Keyboard>/"+ "dfjk"[i]);
+            laneActions[i]=key;
+            key.performed += ctx => Capture(lane, true, ctx.time);
+            key.canceled += ctx => Capture(lane, false, ctx.time);
+            key.Enable();
+        }
+    }
+    void OnDisable()
+    {
+        foreach (var action in laneActions) action?.Dispose();
+        edges.Clear();
+        System.Array.Clear(laneHeld,0,4);
+    }
+    void Capture(int lane,bool down,double time)
+    {
+        if (isPlaying && !isPaused && !isFinished) edges.Enqueue((lane,down,time));
+    }
     private void HandleInput(float songTime)
     {
-        if (Keyboard.current == null) return;
-
-        if (Keyboard.current.dKey.wasPressedThisFrame) OnLanePressed(0, songTime);
-        if (Keyboard.current.fKey.wasPressedThisFrame) OnLanePressed(1, songTime);
-        if (Keyboard.current.jKey.wasPressedThisFrame) OnLanePressed(2, songTime);
-        if (Keyboard.current.kKey.wasPressedThisFrame) OnLanePressed(3, songTime);
-    }
-
-    private bool IsLaneKeyHeld(int lane)
-    {
-        if (Keyboard.current == null) return false;
-        return lane switch
+        double now = Time.realtimeSinceStartupAsDouble;
+        while (edges.Count>0)
         {
-            0 => Keyboard.current.dKey.isPressed,
-            1 => Keyboard.current.fKey.isPressed,
-            2 => Keyboard.current.jKey.isPressed,
-            3 => Keyboard.current.kKey.isPressed,
-            _ => false
-        };
+            var edge=edges.Dequeue();
+            float at=songTime-Mathf.Max(0,(float)(now-edge.time));
+            laneHeld[edge.lane]=edge.down;
+            UpdateHeldNotes(at);
+            if (edge.down && !holdingNotes[edge.lane]) OnLanePressed(edge.lane,at);
+        }
     }
+    private bool IsLaneKeyHeld(int lane) => laneHeld[lane];
 
     private void OnLanePressed(int lane, float songTime)
     {
@@ -313,6 +350,7 @@ public class RhythmManager : MonoBehaviour
         }
 
         if (closestNote == null || minDiff > missWindow) return;
+        if(closestNote.noteType!=2 && minDiff<=goodWindow)RVInterface.Burst(lane,minDiff<=perfectWindow);
 
         // 1. Nốt bẫy (Trap)
         if (closestNote.noteType == 2)
@@ -394,6 +432,7 @@ public class RhythmManager : MonoBehaviour
 
             if (songTime >= endTime)
             {
+                RVInterface.Burst(lane,true);
                 SFXManager.Instance?.PlayPerfect();
                 RegisterHit(250, 10f, "HOLD XONG!", new Color(1f, 0.9f, 0.3f));
                 activeNotes.Remove(held);
@@ -561,6 +600,8 @@ public class RhythmManager : MonoBehaviour
 
     private void ShowJudgment(string text, Color color)
     {
+        JudgeAt = Time.unscaledTime;
+        Verdict = text;
         if (txtJudgment == null) return;
         txtJudgment.text = text;
         txtJudgment.color = color;

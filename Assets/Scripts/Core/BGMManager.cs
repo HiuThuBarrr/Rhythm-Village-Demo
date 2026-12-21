@@ -5,13 +5,15 @@ public class BGMManager : MonoBehaviour
 {
     public static BGMManager Instance { get; private set; }
 
-    // Chỉ dùng một clip để giữ nhạc nền xuyên suốt các cảnh.
+    private const string MenuMusic = "Audio/BGM/tale of rythm village master";
     [Header("Nhạc nền")]
     [SerializeField] private AudioClip bgmClip;
     [SerializeField] [Range(0f, 1f)] private float baseVolume = 1f;
     [SerializeField] private string rhythmSceneName = "RhythmScene";
 
     private AudioSource bgmSource;
+    private AudioClip menuClip;
+    private float sceneGain;
     private bool isPaused;
 
     private void Awake()
@@ -47,28 +49,41 @@ public class BGMManager : MonoBehaviour
 
     private void Update()
     {
-        if (bgmSource == null) return;
-
-        var settings = SettingsManager.Current;
-        if (settings != null)
-            bgmSource.volume = Mathf.Clamp01(settings.musicVolume * baseVolume);
+        if (bgmSource)
+            bgmSource.volume = Mathf.Clamp01(SettingsManager.Current.musicVolume * baseVolume * sceneGain);
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        HandleScene(scene.name);
+        if (mode == LoadSceneMode.Single) HandleScene(scene.name);
     }
 
     private void HandleScene(string sceneName)
     {
-        if (bgmClip == null || bgmSource == null) return;
-
+        if (!bgmSource) return;
         if (sceneName == rhythmSceneName)
         {
             PauseBGM();
             return;
         }
 
+        AudioClip next = bgmClip;
+        if (sceneName == "TitleScene")
+        {
+            if (!menuClip) menuClip = Resources.Load<AudioClip>(MenuMusic);
+            if (menuClip) next = menuClip;
+        }
+
+        // Only restart when the track changes. Resume the village after a battle.
+        if (bgmSource.clip != next)
+        {
+            bgmSource.Stop();
+            bgmSource.clip = next;
+            isPaused = false;
+        }
+        if (!next) return;
+        sceneGain = sceneName == "VillageScene" ? .44f : .68f;
+        bgmSource.volume = Mathf.Clamp01(SettingsManager.Current.musicVolume * baseVolume * sceneGain);
         if (isPaused)
         {
             bgmSource.UnPause();
@@ -76,25 +91,13 @@ public class BGMManager : MonoBehaviour
         }
         else if (!bgmSource.isPlaying)
         {
-            bgmSource.clip = bgmClip;
             bgmSource.Play();
         }
     }
 
     public void PlayBGM()
     {
-        if (bgmClip == null || bgmSource == null) return;
-
-        if (isPaused)
-        {
-            bgmSource.UnPause();
-            isPaused = false;
-        }
-        else if (!bgmSource.isPlaying)
-        {
-            bgmSource.clip = bgmClip;
-            bgmSource.Play();
-        }
+        HandleScene(SceneManager.GetActiveScene().name);
     }
 
     public void PauseBGM()
