@@ -100,9 +100,9 @@ TextureImporter:
       name: avt_phuonghang_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 6
         y: 0
-        width: 780
+        width: 808
         height: 1024
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -122,9 +122,9 @@ TextureImporter:
       name: avt_phuonghang_1
       rect:
         serializedVersion: 2
-        x: 828
+        x: 822
         y: 0
-        width: 780
+        width: 808
         height: 1024
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -144,9 +144,9 @@ TextureImporter:
       name: avt_phuonghang_2
       rect:
         serializedVersion: 2
-        x: 1656
+        x: 1640
         y: 0
-        width: 780
+        width: 808
         height: 1024
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -166,9 +166,9 @@ TextureImporter:
       name: avt_phuonghang_3
       rect:
         serializedVersion: 2
-        x: 2484
+        x: 2466
         y: 0
-        width: 780
+        width: 808
         height: 1024
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -188,9 +188,9 @@ TextureImporter:
       name: avt_phuonghang_4
       rect:
         serializedVersion: 2
-        x: 3312
+        x: 3284
         y: 0
-        width: 780
+        width: 808
         height: 1024
       alignment: 0
       pivot: {x: 0.5, y: 0.5}

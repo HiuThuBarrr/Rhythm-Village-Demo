@@ -44,7 +44,11 @@ public partial class RVInterface
         chargeBar=Fill(126,651,0,7,Gold);
         chargeText=Label("",126,681,377,48,23,Gold);
         judge=Label("",627,727,666,83,43,Gold,true);
-        face=Portrait(null,1400,274,400,410);
+        // Portrait and speech panel share the same centre (x=1606). Preserve the entire frame.
+        face=Portrait(null,1420,274,372,410);
+        // Image.preserveAspect aligns unused space to the pivot, which defaults to top-left in Box.
+        face.rectTransform.pivot=new Vector2(.5f,1);
+        face.rectTransform.anchoredPosition=new Vector2(1606,-274);
         BuildLights();
         bubble=Label("",1443,711,326,96,23,Cream,false,null,true);
         Label(Artist.ToUpperInvariant(),1444,807,317,30,17,Gold);
@@ -96,7 +100,7 @@ public partial class RVInterface
                     if(i==0)Img("Button_default",672,y,576,68);
                     else Fill(672,y,576,68,Blue);
                     Label(options[i],672,y,576,68,23,i==0?Ink:Cream,true);
-                    pauseButtons[i]=Hit(options[i],672,y,576,68,commands[i],null,i==3);
+                    pauseButtons[i]=Hit(options[i],672,y,576,68,commands[i],null,i==3,i==0?Highlight.Artwork:Highlight.Accent);
                 }
                 selection=Fill(656,424,5,40,Gold);
                 Fill(672,770,576,1,Gold,.4f);
@@ -156,12 +160,12 @@ public partial class RVInterface
             Label(item?.description??"",1270,631,537,101,22,Blue,false,null,true);
             Label(npc?.unlockStoryText??"",1294,745,510,90,21,Brown,false,null,true);
             Hit("Retry",64,920,328,81,result.OnReplayClicked);
-            Hit("Village",1224,920,632,81,result.OnReturnVillageClicked);
+            Hit("Village",1224,923,632,76,result.OnReturnVillageClicked,highlight:Highlight.Capsule);
         }else{
             Portrait(Face(GameDatabase.GetNPC(GameSession.SelectedNpcId),4),1376,336,368,314);
             Label("Mục tiêu   "+Num(GameSession.MinScoreToPass),570,481,503,63,26,Gold);
             Hit("Village",64,920,328,81,result.OnReturnVillageClicked);
-            Hit("Retry",1264,920,592,81,result.OnReplayClicked);
+            Hit("Retry",1264,923,592,76,result.OnReplayClicked,highlight:Highlight.Capsule);
         }
     }
 }

@@ -119,9 +119,34 @@ public partial class RVInterface : MonoBehaviour
         t.overflowMode=TextOverflowModes.Ellipsis;t.alignment=center?TextAlignmentOptions.Center:TextAlignmentOptions.MidlineLeft;
         t.raycastTarget=false;t.richText=false;t.color=C(color);t.text=value??"";return t;
     }
-    Button Hit(string name,float x,float y,float w,float h,Action act,Transform par=null,bool click=true){
+    // Keep raycast surfaces transparent. Only the artwork or its inset accent responds to focus.
+    enum Highlight { Accent, Artwork, Capsule, None }
+    static Sprite roundMask;
+    static Sprite CapsuleMask(){
+        if(roundMask)return roundMask;
+        var mask=Art("Minimap_Mask").texture;
+        // The white disc has 10 px of transparent padding in the 236 px source.
+        roundMask=Sprite.Create(mask,new Rect(10,10,216,216),Vector2.one*.5f,100,0,
+            SpriteMeshType.FullRect,new Vector4(107,107,107,107));
+        return roundMask;
+    }
+    Button Hit(string name,float x,float y,float w,float h,Action act,Transform par=null,bool click=true,
+               Highlight highlight=Highlight.Accent){
         var v=Fill(x,y,w,h,Gold,0,par);v.name=name;v.raycastTarget=true;
-        var b=v.gameObject.AddComponent<Button>();b.targetGraphic=v;
+        var b=v.gameObject.AddComponent<Button>();
+        Image tint=null;
+        if(highlight==Highlight.Artwork)
+            tint=Img("Button_default",0,0,w,h,v.transform);
+        else if(highlight==Highlight.Capsule){
+            tint=Img(null,1,1,w-2,h-2,v.transform);
+            tint.sprite=CapsuleMask();tint.type=Image.Type.Sliced;
+            tint.pixelsPerUnitMultiplier=216f/(h-2);
+        }else if(highlight==Highlight.Accent){
+            float length=Mathf.Min(64,w*.48f);
+            tint=Fill((w-length)*.5f,h-7,length,2,Gold,0,v.transform);
+        }
+        if(tint)tint.color=Color.clear;
+        b.targetGraphic=tint;
         b.navigation=new Navigation{mode=Navigation.Mode.None};b.transition=Selectable.Transition.None;
         b.onClick.AddListener(()=>{if(click)SFXManager.Instance?.PlayClick();act?.Invoke();});
         targets.Add(b);return b;
@@ -148,8 +173,13 @@ public partial class RVInterface : MonoBehaviour
         
         foreach(var b in targets){
             if(!b || !b.isActiveAndEnabled)continue;
-            bool over=Over((RectTransform)b.transform,pt);
-            b.image.color=C(down?Ink:Gold,over?(down?.23f:.105f):0);
+            bool over=(!confirm || b.transform.parent==confirm) && Over((RectTransform)b.transform,pt);
+            var tint=b.image;
+            if(tint){
+                if(!over)tint.color=Color.clear;
+                else if(!tint.sprite)tint.color=C(down?Cream:Gold,.92f);
+                else tint.color=down?C(Ink,.21f):C(Cream,.16f);
+            }
             if(over&&mouse.leftButton.wasPressedThisFrame&&!SettingsManager.Current.reduceShakeAndFlash){
                 pulseTime=Time.unscaledTime;var pos=Cursor;
                 pulse.rectTransform.anchoredPosition=new Vector2(pos.x-77,77-pos.y);
@@ -177,13 +207,16 @@ public partial class RVInterface : MonoBehaviour
     Image active;
     RectTransform confirm;
     bool saveExists;
+    // Gold has a transparent margin and a 5 px drop shadow below its face.
+    static Rect HomeButton(int i)=>new Rect(119,539+i*72,304,68);
     void Home(){
         Show("Home");saveExists=SaveManager.Current.hasSave;cursor=0;confirm=null;
         active=Img("Gold",114,535,316,86);
         string[] names={"Chơi ngay","Tiếp tục","Cài đặt","Thoát game"};
         for(int i=0;i<4;i++){
             int k=i;homeText[i]=Label(names[i],120,541+i*72,225,64,28);
-            if(i!=1||saveExists)Hit(names[i],116,538+i*72,316,68,()=>Choose(k));
+            var rect=HomeButton(i);
+            if(i!=1||saveExists)Hit(names[i],rect.x,rect.y,rect.width,rect.height,()=>Choose(k),highlight:Highlight.None);
         }
         if(!saveExists)Label("Chưa có bản lưu",305,615,144,56,17,Soft);
     }
@@ -198,7 +231,7 @@ public partial class RVInterface : MonoBehaviour
             Img("Button_default",969,561,284,65,confirm);
             Label("Quay lại",667,561,246,65,23,Brown,true,confirm);
             Label("Chơi mới",969,561,284,65,23,Ink,true,confirm);
-            Hit("Cancel",667,561,246,65,Cancel,confirm);Hit("New",969,561,284,65,title.OnNewGameClicked,confirm);return;
+            Hit("Cancel",667,561,246,65,Cancel,confirm);Hit("New",969,561,284,65,title.OnNewGameClicked,confirm,highlight:Highlight.Artwork);return;
         }
         if(i==0)title.OnNewGameClicked();
         if(i==1)title.OnContinueClicked();
@@ -220,10 +253,12 @@ public partial class RVInterface : MonoBehaviour
             if(Enter && Time.frameCount>pageFrame){Choose(cursor);return;}
         }
         if(mouse!=null && mouse.delta.ReadValue().sqrMagnitude>0){
-            var pt=Cursor;int i=Mathf.FloorToInt((pt.y-538)/72);
-            if(pt.x>=116&&pt.x<432&&i>=0&&i<4&&(i!=1||saveExists))cursor=i;
+            var pt=Cursor;
+            for(int i=0;i<4;i++)if((i!=1||saveExists)&&HomeButton(i).Contains(pt))cursor=i;
         }
         active.rectTransform.anchoredPosition=new Vector2(114,-535-cursor*72);
+        bool pressed=mouse!=null && mouse.leftButton.isPressed && HomeButton(cursor).Contains(Cursor);
+        active.color=pressed?C("D6BE97"):Color.white;
         for(int i=0;i<4;i++){
             var t=homeText[i];t.color=C(i==cursor?Ink:Cream,i==1&&!saveExists?.48f:1);
             t.rectTransform.anchoredPosition=new Vector2(i==cursor?166:120,-541-i*72);

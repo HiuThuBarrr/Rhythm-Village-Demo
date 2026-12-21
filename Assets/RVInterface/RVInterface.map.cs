@@ -68,14 +68,18 @@ public partial class RVInterface
         for(int i=0;i<pins.Length;i++){
             int k=i;
             pins[i]=Img("Pin_idle",0,0,84,84,mapSurface);
-            Hit(zones[i],8,8,68,68,()=>{RVSound.Cue(Locked(k)?"UI_LOCKED":"UI_PIN",.18f);MapSelect(k);},pins[i].transform,false);
+            Hit(zones[i],8,8,68,68,()=>{RVSound.Cue(Locked(k)?"UI_LOCKED":"UI_PIN",.18f);MapSelect(k);},pins[i].transform,false,Highlight.None);
         }
         playerMark=Img("PlayerArrow",0,0,43,43,mapSurface).rectTransform;
         mapStatus=Label("",1360,282,460,50,20,Brown);
         mapName=Label("",1360,333,460,58,34,Blue);
         mapText=Label("",1360,390,454,110,23,Blue,false,null,true);
-        Label($"{Save.completedQuests.Count} / {DB.quests.Length} thử thách",1360,560,448,62,32,Blue);
-        Fill(1360,627,420f*Save.completedQuests.Count/Math.Max(1,DB.quests.Length),8,Brown);
+        // The line in Island spans x=1360..1824, centred on y=632.
+        int completed=0;
+        foreach(var quest in DB.quests)if(Save.completedQuests.Contains(quest.id))completed++;
+        Label($"{completed} / {DB.quests.Length} thử thách",1360,560,464,62,32,Blue);
+        float fraction=completed/(float)Math.Max(1,DB.quests.Length);
+        Fill(1360,628,464f*fraction,8,Brown);
         Position();
         Label("Vị trí hiện tại • "+zones[nearestZone],1360,854,452,50,21,Blue);
         trackButton=Img("Button_default",1613,697,224,71);
@@ -85,7 +89,7 @@ public partial class RVInterface
                 RVSound.Cue("UI_QUEST",.17f);tracked=DB.quests[markerIndex].id;MapSelect(markerIndex);
                 zoom=1.5f;pan=Vector2.Scale(new Vector2(.5f,.5f)-marks[markerIndex],new Vector2(1208,815.4f))*zoom;
             }
-        });
+        },highlight:Highlight.Artwork);
         Label("Cuộn để phóng to   •   Kéo để di chuyển   •   Chọn mốc để xem nhiệm vụ",420,982,1024,55,19,Soft,true);
         Hit("Back to village",1515,970,325,78,village.CloseMenu);
         MapSelect(Mathf.Max(0,Array.IndexOf(DB.quests,TrackQuest)));

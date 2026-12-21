@@ -85,7 +85,7 @@ public partial class RVInterface
         Img("Button_default",10,11,50,50,prompt);
         Label("E",10,11,50,50,24,Ink,true,prompt);
         nearText=Label("",70,0,350,70,22,Cream,true,prompt);
-        Hit("Minimap",64,62,236,236,()=>village.OpenMenu(2));
+        Hit("Minimap",64,62,236,236,()=>village.OpenMenu(2),highlight:Highlight.None);
         if(!string.IsNullOrEmpty(Save.equippedAccessoryId)){
             var item=GameDatabase.GetItem(Save.equippedAccessoryId);
             if(item!=null){Fill(1446,300,402,59,Ink,.78f);Portrait(Icon(item),1458,304,49,49);Label(item.name,1518,304,311,49,18,Gold);}
@@ -148,7 +148,7 @@ public partial class RVInterface
         tip=Label("",800,835,1020,53,24,Gold);
         Hit("Normal",800,414,488,180,()=>Difficulty(false));
         Hit("Hard",1312,414,544,180,()=>Difficulty(true));
-        Hit("Start",1312,902,544,76,ready.OnReadyClicked);
+        Hit("Start",1312,902,544,76,ready.OnReadyClicked,highlight:Highlight.Capsule);
         Hit("Back",1650,30,232,92,ready.OnCancelClicked);
         Difficulty(false);
     }
@@ -195,7 +195,7 @@ public partial class RVInterface
             Label(it.name,x+8,y+147,192,42,18,has?Cream:Soft,true,null,true);
             string badge=!has?"locked":it.id==Save.equippedAccessoryId?"equipped":Save.newlyUnlockedItems.Contains(it.id)?"new":"";
             if(badge!="")Img("Badge_"+badge,x+161,y+10,36,30).preserveAspect=true;
-            Hit(it.id,x,y,208,196,()=>Select(k,true));
+            Hit(it.id,x,y,208,196,()=>Select(k,true),highlight:Highlight.None);
         }
         if(items.Length>0)Select(selected,false);
     }
@@ -220,7 +220,7 @@ public partial class RVInterface
         if(has) equip=Hit("Equip",30,571,516,73,()=>{
             RVSound.Cue("UI_EQUIP",.23f);Save.equippedAccessoryId=on?"":it.id;
             Save.newlyUnlockedItems.Remove(it.id);SaveManager.SaveGame();Bag(filter,k);
-        },details);
+        },details,highlight:Highlight.Artwork);
         if(read&&has&&Save.newlyUnlockedItems.Remove(it.id)){RVSound.Cue("DL_MEMORY",.16f);SaveManager.SaveGame();Bag(filter,k);}
     }
     void BagInput(){

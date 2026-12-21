@@ -100,9 +100,9 @@ TextureImporter:
       name: avt_honghoa_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 12
         y: 0
-        width: 721
+        width: 738
         height: 950
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -122,9 +122,9 @@ TextureImporter:
       name: avt_honghoa_1
       rect:
         serializedVersion: 2
-        x: 769
+        x: 782
         y: 0
-        width: 721
+        width: 736
         height: 950
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -144,9 +144,9 @@ TextureImporter:
       name: avt_honghoa_2
       rect:
         serializedVersion: 2
-        x: 1538
+        x: 1536
         y: 0
-        width: 721
+        width: 736
         height: 950
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -166,9 +166,9 @@ TextureImporter:
       name: avt_honghoa_3
       rect:
         serializedVersion: 2
-        x: 2307
+        x: 2296
         y: 0
-        width: 721
+        width: 736
         height: 950
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -188,9 +188,9 @@ TextureImporter:
       name: avt_honghoa_4
       rect:
         serializedVersion: 2
-        x: 3076
+        x: 3056
         y: 0
-        width: 721
+        width: 738
         height: 950
       alignment: 0
       pivot: {x: 0.5, y: 0.5}

@@ -22,9 +22,9 @@ public partial class RVInterface
         if(village){
             Img("Button_default",85,805,273,73);
             Label("VỀ MENU CHÍNH",85,805,273,73,22,Ink,true);
-            Hit("Về menu chính",85,805,273,73,ToTitle);
+            Hit("Về menu chính",85,805,273,73,ToTitle,highlight:Highlight.Artwork);
         }
-        Hit("Done",1576,984,280,58,FinishPrefs);
+        Hit("Done",1576,984,280,56,FinishPrefs,highlight:Highlight.Capsule);
         if(where==0){
             Label("Âm thanh & nhịp điệu",458,279,1200,68,36,Blue);
             string[] names={"Âm lượng tổng","Nhạc","Hiệu ứng & môi trường","Tiếng phím đàn"};

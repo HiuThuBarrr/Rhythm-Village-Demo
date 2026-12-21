@@ -100,9 +100,9 @@ TextureImporter:
       name: avt_sungado_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 18
         y: 0
-        width: 709
+        width: 712
         height: 935
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -122,9 +122,9 @@ TextureImporter:
       name: avt_sungado_1
       rect:
         serializedVersion: 2
-        x: 757
+        x: 767
         y: 0
-        width: 709
+        width: 712
         height: 935
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -144,9 +144,9 @@ TextureImporter:
       name: avt_sungado_2
       rect:
         serializedVersion: 2
-        x: 1514
+        x: 1516
         y: 0
-        width: 709
+        width: 712
         height: 935
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -166,9 +166,9 @@ TextureImporter:
       name: avt_sungado_3
       rect:
         serializedVersion: 2
-        x: 2271
+        x: 2265
         y: 0
-        width: 709
+        width: 712
         height: 935
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -188,9 +188,9 @@ TextureImporter:
       name: avt_sungado_4
       rect:
         serializedVersion: 2
-        x: 3028
+        x: 3014
         y: 0
-        width: 709
+        width: 712
         height: 935
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
