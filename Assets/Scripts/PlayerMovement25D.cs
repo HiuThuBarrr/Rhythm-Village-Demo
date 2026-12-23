@@ -37,8 +37,12 @@ public class PlayerMovement25D : MonoBehaviour
         controller.radius=.40f;
         controller.skinWidth=.045f;
         controller.minMoveDistance=0;controller.stepOffset=.34f;
-        if(animator)animator.applyRootMotion=false;
-        spawn=transform.position;
+        if (animator)
+        {
+            animator.applyRootMotion = false;
+            animator.SetBool("IsGrounded", true);
+        }
+        spawn =transform.position;
 
         if (orbitCam != null)
         {
@@ -191,7 +195,14 @@ public class PlayerMovement25D : MonoBehaviour
         planar=velocity=Vector3.zero;
         run=airTime=holdTime=groundTime=blockedTime=submergedTime=0;
         airborne=walking=false;lastFloor=jumpUntil=-10;
-        if(animator){animator.speed=1;animator.SetFloat("Speed",0);animator.CrossFade("Idle",.1f);}
+        if (animator)// Reset animator parameters when rescuing the player
+        {
+            animator.speed = 1;
+            animator.SetFloat("Speed", 0);
+            animator.ResetTrigger("Jump");
+            animator.SetBool("IsGrounded", true);
+            animator.CrossFade("Idle", .1f);
+        }
     }
     void Update(){
         float dt=Time.deltaTime;if(dt<=0||!controller.enabled){view?.Release();return;}
@@ -212,14 +223,32 @@ public class PlayerMovement25D : MonoBehaviour
         if(can&&kb!=null&&kb.spaceKey.wasPressedThisFrame&&!kb.eKey.wasPressedThisFrame&&!menuKey)jumpUntil=Time.time+.105f;
         if(!can||menuKey)jumpUntil=-1;
         if(controller.isGrounded&&!airborne)lastFloor=Time.time;
-        if(jumpUntil>=Time.time && Time.time-lastFloor<.09f && !airborne){
-            jumpUntil=lastFloor=-1;airborne=true;airTime=0;
-            velocity.y=Mathf.Sqrt(2*gravity*1.18f);
-            RVSound.Cue("ACT_SWING",.19f);RVSound.Cue("VO_PLAYER",.14f);
+        // Jumping is allowed only if the player has been on the ground recently and is not already airborne.
+        if (jumpUntil >= Time.time && Time.time - lastFloor < .09f && !airborne)
+        {
+            jumpUntil = lastFloor = -1;
+            airborne = true;
+            airTime = 0;
+            velocity.y = Mathf.Sqrt(2 * gravity * 1.18f);
+            if (isDancingAndOrbiting) StopDanceAndOrbit();
+            if (animator)
+            {
+                animator.SetBool("IsGrounded", false);
+                animator.ResetTrigger("Jump");
+                animator.SetTrigger("Jump");
+            }
+            RVSound.Cue("ACT_SWING", .19f);
+            RVSound.Cue("VO_PLAYER", .14f);
         }
-        if(dir.sqrMagnitude>.01f||airborne){
-            if(isDancingAndOrbiting){StopDanceAndOrbit();if(animator)animator.CrossFade("Idle",.09f);}
-            if(dir.sqrMagnitude>.01f)transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(dir),1-Mathf.Exp(-rotationSpeed*1.8f*dt));
+        if (dir.sqrMagnitude > .01f || airborne)
+        {
+            if (isDancingAndOrbiting)
+            {
+                StopDanceAndOrbit();
+                if (animator && !airborne) animator.CrossFade("Idle", .09f);
+            }
+            if (dir.sqrMagnitude > .01f)
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 1 - Mathf.Exp(-rotationSpeed * 1.8f * dt));
         }
         if(isDancingAndOrbiting&&orbitalFollow!=null)orbitalFollow.HorizontalAxis.Value+=orbitSpeed*dt;
         run=Mathf.MoveTowards(run,sprint?1:0,dt*6);
@@ -254,11 +283,13 @@ public class PlayerMovement25D : MonoBehaviour
         var delta=transform.position-from;delta.y=0;
         float travel=Mathf.Min(delta.magnitude,dt*6);
         bool moving=can&&!airborne&&travel>dt*.15f;
-        if(animator){
+        if (animator)
+        {
+            animator.SetBool("IsGrounded", !airborne);
             animator.SetFloat("Speed", moving ? 1f : 0f);
-            animator.speed=moving?Mathf.Lerp(.84f,1.23f,run):1;
+            animator.speed = moving ? Mathf.Lerp(.84f, 1.23f, run) : 1;
         }
-        if(moving){
+        if (moving){
             if(!walking)phase=Mathf.Floor(phase)+.44f;
             float before=phase;
             phase+=travel/Mathf.Lerp(.91f,1.26f,run);
