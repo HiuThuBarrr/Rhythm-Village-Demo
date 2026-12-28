@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Rhythm-Village-Demo.slnx"
+    "dotnet.defaultSolution": "Rhythm-Village-Hoang.slnx"
 }
