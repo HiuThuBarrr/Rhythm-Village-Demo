@@ -52,7 +52,7 @@ public partial class RVInterface
         if(!village)return;
         for(int i=0;i<4;i++){
             int k=i;
-            Hit("Tab "+i,579+250*i,24,219,86,()=>{if(k==0)village.CloseMenu();else if(k!=current)village.SwitchTab(k);});
+            Hit("Tab "+i,579+250*i,24,219,86,()=>{if(k==0)village.CloseMenu();else if(k!=current)village.SwitchTab(k);},highlight:Highlight.None);
         }
         Hit("Back",54,978,254,74,village.CloseMenu);
         Label("ESC",1774,41,82,53,18,Soft,true);
