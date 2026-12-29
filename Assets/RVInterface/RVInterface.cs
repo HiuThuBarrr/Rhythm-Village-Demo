@@ -73,7 +73,9 @@ public partial class RVInterface : MonoBehaviour
         FontSetup();
         if(scene.name=="TitleScene")tracked=null;
         if(scene.name=="VillageScene")RVOrder.Align();
-        title=Find<TitleUIController>(); village=Find<VillageUIController>();
+        title=Find<TitleUIController>();
+        // Own input on the live UI. Both legacy canvases can contain inactive controllers.
+        if(scene.name=="VillageScene")village=gameObject.AddComponent<VillageUIController>();
         talk=Find<DialogueManager>(); ready=Find<PreRhythmController>(); music=Find<RhythmManager>();
         player=Find<PlayerMovement25D>(); residents=FindObjectsByType<NPCInteract>(FindObjectsInactive.Exclude,FindObjectsSortMode.None);
         canvas=GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=31000;

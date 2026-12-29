@@ -32,11 +32,16 @@ public class VillageUIController : MonoBehaviour
     [SerializeField] private SettingsTabController settingsController;
 
     public int ActiveTab { get; private set; }
-    public bool IsMenuOpen => menuRoot != null && menuRoot.activeSelf;
+    private bool drivenByRV;
+    public bool IsMenuOpen => drivenByRV ? ActiveTab != 0 : menuRoot != null && menuRoot.activeSelf;
 
     private void Awake()
     {
+        drivenByRV = GetComponent<RVInterface>() != null;
+        // A legacy Canvas enabled later must not reclaim the menu or process a second ESC.
+        if (!drivenByRV && Instance != null && Instance.drivenByRV) return;
         Instance = this;
+        if (drivenByRV) return;
         if (menuRoot != null) menuRoot.SetActive(false);
 
         if (btnTabExplore != null) btnTabExplore.onClick.AddListener(CloseMenu);
@@ -47,11 +52,12 @@ public class VillageUIController : MonoBehaviour
 
     private void Start()
     {
-        RefreshQuestHUD();
+        if (!drivenByRV) RefreshQuestHUD();
     }
 
     private void Update()
     {
+        if (Instance != this) return;
         // Không mở menu khi đang nói chuyện với NPC hoặc đang mở PreRhythmPanel
         if (DialogueManager.Instance != null && DialogueManager.Instance.IsBusy) return;
         if (Keyboard.current == null) return;
@@ -65,7 +71,7 @@ public class VillageUIController : MonoBehaviour
         // Phím M: Mở nhanh Bản đồ (bấm M lần nữa để đóng)
         else if (Keyboard.current.mKey.wasPressedThisFrame)
         {
-            if (IsMenuOpen && panelMap != null && panelMap.activeSelf) CloseMenu();
+            if (IsMenuOpen && ActiveTab == 2) CloseMenu();
             else OpenMenu(2);
         }
     }
@@ -94,9 +100,10 @@ public class VillageUIController : MonoBehaviour
 
     public void CloseMenu()
     {
+        ActiveTab = 0;
         if (menuRoot != null) menuRoot.SetActive(false);
         if (playerMovement != null) playerMovement.canMove = true;
-        RefreshQuestHUD();
+        if (!drivenByRV) RefreshQuestHUD();
     }
 
     public void SwitchTab(int tabIndex)

@@ -23,7 +23,8 @@ public class PreRhythmController : MonoBehaviour
     [SerializeField] private Button btnReady;
     [SerializeField] private Button btnCancel;
 
-    public bool IsOpen => panelRoot != null && panelRoot.activeInHierarchy;
+    // RV draws its own Ready screen even when the old panel has an inactive parent.
+    public bool IsOpen => RVInterface.Running ? isOpenRequested : panelRoot != null && panelRoot.activeInHierarchy;
 
     public NPCData Opponent => pendingNpc;
     public SongData Track => pendingSong;
