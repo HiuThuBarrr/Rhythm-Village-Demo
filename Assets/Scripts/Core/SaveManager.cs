@@ -51,7 +51,7 @@ public static class SaveManager
     {
         newlyUnlockedItem = null;
         NPCData npc = GameDatabase.GetNPC(npcId);
-        if (npc == null) return false;
+        if (npc == null || !RVOrder.Allowed(npcId)) return false;
 
         if (!Current.completedNpcs.Contains(npcId))
             Current.completedNpcs.Add(npcId);
@@ -90,6 +90,7 @@ public static class SaveManager
             }
         }
 
+        RVOrder.Align();
         SaveGame();
         return isFirstTimeReward;
     }

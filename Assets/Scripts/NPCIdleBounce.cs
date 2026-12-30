@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using DG.Tweening;
 
@@ -9,17 +10,83 @@ public class NPCIdleBounce : MonoBehaviour
     [SerializeField] private float beatDuration = 0.4f;
     [SerializeField] private float tiltAngle = 5f;
 
+    [Header("Chống Thụt Sàn")]
+    [SerializeField] private bool keepFeetGrounded = true;
+    [SerializeField] private float extraFootLift = 0f; // Tăng nhẹ (VD: 0.02 - 0.1) nếu gốc NPC đặt hơi thấp dưới mặt đất
+
     private Vector3 originalScale;
     private Vector3 originalEuler;
+    private Vector3 originalLocalPos;
     private Tween scaleTween;
     private Tween rotateTween;
     private Tween punchTween;
+
+    private Renderer[] bodyRenderers;
+    private float restFootOffsetFromParent;
+    private bool hasFootAnchor;
 
     private void Start()
     {
         originalScale = transform.localScale;
         originalEuler = transform.localEulerAngles; // Lưu lại góc xoay ban đầu trong Scene
+        originalLocalPos = transform.localPosition;
+
+        CacheRestFootAnchor();
         StartBounceLoop();
+    }
+    // Lưu lại vị trí chân khi NPC đứng yên để giữ chân không bị tụt xuống đất
+    private void CacheRestFootAnchor()
+    {
+        Renderer[] allRenderers = GetComponentsInChildren<Renderer>(true);
+        var validRenderers = new List<Renderer>(allRenderers.Length);
+
+        foreach (Renderer r in allRenderers)
+        {
+            if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
+            if (r.GetComponentInParent<Canvas>() != null) continue;
+            validRenderers.Add(r);
+        }
+
+        bodyRenderers = validRenderers.ToArray();
+
+        if (TryGetBottomWorldY(out float restBottomY))
+        {
+            float parentWorldY = transform.parent != null ? transform.parent.position.y : 0f;
+            restFootOffsetFromParent = restBottomY - parentWorldY;
+            hasFootAnchor = true;
+        }
+    }
+
+    private bool TryGetBottomWorldY(out float minY)
+    {
+        minY = float.PositiveInfinity;
+        if (bodyRenderers == null || bodyRenderers.Length == 0) return false;
+
+        foreach (Renderer r in bodyRenderers)
+        {
+            if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+            float bMinY = r.bounds.min.y;
+            if (bMinY < minY) minY = bMinY;
+        }
+
+        return !float.IsInfinity(minY);
+    }
+
+    private void LateUpdate()
+    {
+        if (!keepFeetGrounded || !hasFootAnchor) return;
+        if (!TryGetBottomWorldY(out float currentBottomY)) return;
+
+        float parentWorldY = transform.parent != null ? transform.parent.position.y : 0f;
+        float targetBottomY = parentWorldY + restFootOffsetFromParent + extraFootLift;
+        float deltaY = targetBottomY - currentBottomY;
+
+        if (Mathf.Abs(deltaY) > 0.0001f)
+        {
+            Vector3 worldPos = transform.position;
+            worldPos.y += deltaY;
+            transform.position = worldPos;
+        }
     }
 
     public void StartBounceLoop()
@@ -28,6 +95,7 @@ public class NPCIdleBounce : MonoBehaviour
         rotateTween?.Kill();
 
         transform.localScale = originalScale;
+        transform.localPosition = originalLocalPos;
 
         Vector3 targetScale = new Vector3(
             originalScale.x * stretchXZ,

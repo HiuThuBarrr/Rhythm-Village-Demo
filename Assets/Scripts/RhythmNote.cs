@@ -42,12 +42,35 @@ public class RhythmNote : MonoBehaviour
         this.isBeingHeld = false;
 
         // Tính tốc độ rơi (pixel / giây) để kéo dài đuôi Hold khớp chính xác với thời gian
+        if (RVInterface.Running && imgHead != null)
+        {
+            tapColor = holdColor = trapColor = Color.white;
+            imgHead.sprite = RVInterface.Art(type==2 ? "Trap" : "Tap");
+            imgHead.type = Image.Type.Simple;
+            imgHead.raycastTarget = false;
+            rectTransform.sizeDelta = type==2 ? new Vector2(68,68) : new Vector2(136,28);
+            if (holdTail != null)
+            {
+                holdTail.anchoredPosition = new Vector2(0,0);
+                holdTail.sizeDelta = new Vector2(124,0);
+            }
+        }
         scrollSpeed = Mathf.Abs(spawnY - hitY) / Mathf.Max(0.01f, approachTime);
 
         if (noteType == 1) // Hold Note
         {
             if (imgHead != null) imgHead.color = holdColor;
-            if (imgTail != null) imgTail.color = new Color(holdColor.r, holdColor.g, holdColor.b, 0.65f);
+            if (imgTail != null)
+            {
+                imgTail.color = RVInterface.Running ? new Color(1f,.85f,.57f,.35f) : new Color(holdColor.r, holdColor.g, holdColor.b, 0.65f);
+                if (RVInterface.Running) {
+                    var end = new GameObject("Hold end", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                    end.transform.SetParent(holdTail,false);
+                    end.rectTransform.anchorMin=end.rectTransform.anchorMax=new Vector2(.5f,1);
+                    end.rectTransform.sizeDelta=new Vector2(130,6);
+                    end.color=new Color(1,.86f,.6f); end.raycastTarget=false;
+                }
+            }
             if (holdTail != null)
             {
                 holdTail.gameObject.SetActive(true);

@@ -100,9 +100,9 @@ TextureImporter:
       name: avt_banh_0
       rect:
         serializedVersion: 2
-        x: 39
+        x: 0
         y: 0
-        width: 738
+        width: 722
         height: 1024
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -122,9 +122,9 @@ TextureImporter:
       name: avt_banh_1
       rect:
         serializedVersion: 2
-        x: 777
+        x: 742
         y: 0
-        width: 738
+        width: 772
         height: 1024
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -144,9 +144,9 @@ TextureImporter:
       name: avt_banh_2
       rect:
         serializedVersion: 2
-        x: 1515
+        x: 1516
         y: 0
-        width: 738
+        width: 752
         height: 1024
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -166,9 +166,9 @@ TextureImporter:
       name: avt_banh_3
       rect:
         serializedVersion: 2
-        x: 2253
+        x: 2274
         y: 0
-        width: 738
+        width: 684
         height: 1024
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -188,9 +188,9 @@ TextureImporter:
       name: avt_banh_4
       rect:
         serializedVersion: 2
-        x: 2991
+        x: 3008
         y: 0
-        width: 738
+        width: 722
         height: 1024
       alignment: 0
       pivot: {x: 0.5, y: 0.5}

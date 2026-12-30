@@ -28,14 +28,14 @@ public class TitleUIController : MonoBehaviour
         if (btnQuit != null) btnQuit.onClick.AddListener(OnQuitClicked);
     }
 
-    private void OnNewGameClicked()
+    public void OnNewGameClicked()
     {
         SaveManager.ResetSave();
         GameSession.IsReturningFromBattle = false;
         SceneManager.LoadScene("VillageScene");
     }
 
-    private void OnContinueClicked()
+    public void OnContinueClicked()
     {
         SaveManager.LoadGame();
         GameSession.IsReturningFromBattle = false;
@@ -51,7 +51,7 @@ public class TitleUIController : MonoBehaviour
         }
     }
 
-    private void OnQuitClicked()
+    public void OnQuitClicked()
     {
         Application.Quit();
     }

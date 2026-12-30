@@ -35,6 +35,7 @@ public class ResultController : MonoBehaviour
         if (btnReturnVillage != null) btnReturnVillage.onClick.AddListener(OnReturnVillageClicked);
     }
 
+    public bool NewReward { get; private set; }
     public void ShowResult()
     {
         if (panelResult != null) panelResult.SetActive(true);
@@ -67,7 +68,7 @@ public class ResultController : MonoBehaviour
                 txtResultHeader.color = new Color(1f, 0.85f, 0.2f);
             }
 
-            bool isFirstTimeUnlock = SaveManager.ProcessStageVictory(GameSession.SelectedNpcId, out ItemData newItem);
+            bool isFirstTimeUnlock = NewReward = SaveManager.ProcessStageVictory(GameSession.SelectedNpcId, out ItemData newItem);
 
             if (npc != null && !string.IsNullOrEmpty(npc.rewardItemId))
             {
@@ -127,7 +128,7 @@ public class ResultController : MonoBehaviour
         }
     }
 
-    private void OnReplayClicked()
+    public void OnReplayClicked()
     {
         GameSession.IsReplay = true;
         GameSession.IsReturningFromBattle = false;
@@ -135,7 +136,7 @@ public class ResultController : MonoBehaviour
         SceneManager.LoadScene("RhythmScene");
     }
 
-    private void OnReturnVillageClicked()
+    public void OnReturnVillageClicked()
     {
         GameSession.IsReplay = false;
         GameSession.IsReturningFromBattle = true;

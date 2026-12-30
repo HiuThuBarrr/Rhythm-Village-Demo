@@ -36,6 +36,14 @@ public class DialogueManager : MonoBehaviour
     private NPCData currentNpcData;
     private bool openPreRhythmAfterDialogue = false;
     private bool isTalking = false;
+    public bool Talking => isTalking;
+    public NPCData Speaker => currentNpcData;
+    public Sprite Portrait => imgNpcAvatar != null ? imgNpcAvatar.sprite : null;
+    public string Sentence { get; private set; }
+    public int LineCount { get; private set; }
+    public int LineIndex => LineCount - sentences.Count;
+    public int Visible => Mathf.FloorToInt((Time.unscaledTime-lineSince)*54f);
+    float lineSince;
     private int dialogueStartFrame = -1;
 
 
@@ -53,10 +61,18 @@ public class DialogueManager : MonoBehaviour
         currentNpcData = npcData;
 
         bool hasRhythmStage = !string.IsNullOrEmpty(npcData.songId);
-        openPreRhythmAfterDialogue = openPreRhythmOnEnd && hasRhythmStage;
+        bool waiting = hasRhythmStage && !RVOrder.Allowed(npcData.id);
+        openPreRhythmAfterDialogue = openPreRhythmOnEnd && hasRhythmStage && !waiting;
 
-        // Dân làng không có bài nhạc luôn đọc dialogueBefore; NPC có bài nhạc chọn theo trạng thái đã thắng hay chưa
+        // A conversation is always available. Only the challenge depends on quest order.
         string[] lines = (!hasRhythmStage || isBeforeBattle) ? npcData.dialogueBefore : npcData.dialogueAfter;
+        if (waiting)
+        {
+            string next = GameDatabase.GetNPC(RVOrder.Next?.targetNpcId)?.name ?? "người giao nhiệm vụ";
+            string greeting = string.IsNullOrWhiteSpace(npcData.dialogueLocked)
+                ? "Gặp {next} trước nhé. Xong rồi mình cùng chơi một bản!" : npcData.dialogueLocked;
+            lines = new[] { greeting.Replace("{next}", next) };
+        }
 
         if (lines == null || lines.Length == 0)
         {
@@ -79,7 +95,7 @@ public class DialogueManager : MonoBehaviour
             Sprite[] sprites = LoadSortedAvatarSprites(npcData.avatar);
             if (sprites.Length > 0)
             {
-                int targetIdx = (!hasRhythmStage || isBeforeBattle) ? beforeBattleExpression : afterBattleExpression;
+                int targetIdx = (waiting || !hasRhythmStage || isBeforeBattle) ? beforeBattleExpression : afterBattleExpression;
                 imgNpcAvatar.sprite = sprites[Mathf.Clamp(targetIdx, 0, sprites.Length - 1)];
                 imgNpcAvatar.color = Color.white;
                 imgNpcAvatar.preserveAspect = true;
@@ -90,6 +106,7 @@ public class DialogueManager : MonoBehaviour
                 imgNpcAvatar.enabled = false;
             }
         }
+        LineCount = lines.Length;
         sentences.Clear();
         foreach (string line in lines)
         {
@@ -132,9 +149,20 @@ public class DialogueManager : MonoBehaviour
         if (!isTalking) return;
         if (Time.frameCount == dialogueStartFrame) return;
 
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            openPreRhythmAfterDialogue = false;
+            EndDialogue();
+            return;
+        }
         bool nextPressed = (Keyboard.current != null && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame))
                         || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame);
 
+        if(nextPressed && RVInterface.Running && !SettingsManager.Current.reduceShakeAndFlash && Visible < (Sentence?.Length ?? 0))
+        {
+            lineSince -= 1000f;
+            return;
+        }
         if (nextPressed)
         {
             DisplayNextSentence();
@@ -149,7 +177,9 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
-        if (txtContent != null) txtContent.text = sentences.Dequeue();
+        Sentence = sentences.Dequeue();
+        lineSince = Time.unscaledTime;
+        if (txtContent != null) txtContent.text = Sentence;
     }
 
     private void EndDialogue()
@@ -172,6 +202,7 @@ public class DialogueManager : MonoBehaviour
 
     public void ReturnControlToPlayer()
     {
+        dialogueEndFrame = Time.frameCount;
         if (dialogueCam != null) dialogueCam.Priority = 0;
         if (playerMovement != null) playerMovement.canMove = true;
     }

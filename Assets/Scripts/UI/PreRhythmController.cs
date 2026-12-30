@@ -23,8 +23,12 @@ public class PreRhythmController : MonoBehaviour
     [SerializeField] private Button btnReady;
     [SerializeField] private Button btnCancel;
 
-    public bool IsOpen => panelRoot != null && panelRoot.activeInHierarchy;
+    // RV draws its own Ready screen even when the old panel has an inactive parent.
+    public bool IsOpen => RVInterface.Running ? isOpenRequested : panelRoot != null && panelRoot.activeInHierarchy;
 
+    public NPCData Opponent => pendingNpc;
+    public SongData Track => pendingSong;
+    public bool Hard => isHardSelected;
     private NPCData pendingNpc;
     private SongData pendingSong;
     private bool isHardSelected = false;
@@ -52,6 +56,7 @@ public class PreRhythmController : MonoBehaviour
 
     public void OpenPanel(NPCData npcData)
     {
+        if(npcData==null||!RVOrder.Allowed(npcData.id)){OnCancelClicked();return;}
         pendingNpc = npcData;
         pendingSong = GameDatabase.GetSong(npcData.songId);
 
@@ -74,7 +79,7 @@ public class PreRhythmController : MonoBehaviour
         if (panelRoot != null) panelRoot.SetActive(true);
     }
 
-    private void SelectDifficulty(bool hard)
+    public void SelectDifficulty(bool hard)
     {
         isHardSelected = hard;
         if (pendingSong == null) return;
@@ -93,9 +98,9 @@ public class PreRhythmController : MonoBehaviour
         if (btnHard != null) btnHard.image.color = hard ? selectedBtnColor : normalBtnColor;
     }
 
-    private void OnReadyClicked()
+    public void OnReadyClicked()
     {
-        if (pendingNpc == null || pendingSong == null) return;
+        if (pendingNpc == null || pendingSong == null || !RVOrder.Allowed(pendingNpc.id)) return;
 
         string chosenChart = isHardSelected && !string.IsNullOrEmpty(pendingSong.chartPathHard)
             ? pendingSong.chartPathHard
@@ -114,7 +119,7 @@ public class PreRhythmController : MonoBehaviour
         SceneManager.LoadScene("RhythmScene");
     }
 
-    private void OnCancelClicked()
+    public void OnCancelClicked()
     {
         isOpenRequested = false;
         if (panelRoot != null) panelRoot.SetActive(false);

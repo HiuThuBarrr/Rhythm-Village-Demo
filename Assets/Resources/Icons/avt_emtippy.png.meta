@@ -100,9 +100,9 @@ TextureImporter:
       name: avt_emtippy_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 6
         y: 0
-        width: 713
+        width: 730
         height: 940
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -122,9 +122,9 @@ TextureImporter:
       name: avt_emtippy_1
       rect:
         serializedVersion: 2
-        x: 761
+        x: 748
         y: 0
-        width: 713
+        width: 730
         height: 940
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -144,9 +144,9 @@ TextureImporter:
       name: avt_emtippy_2
       rect:
         serializedVersion: 2
-        x: 1522
+        x: 1490
         y: 0
-        width: 713
+        width: 730
         height: 940
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -166,9 +166,9 @@ TextureImporter:
       name: avt_emtippy_3
       rect:
         serializedVersion: 2
-        x: 2283
+        x: 2232
         y: 0
-        width: 713
+        width: 730
         height: 940
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -188,9 +188,9 @@ TextureImporter:
       name: avt_emtippy_4
       rect:
         serializedVersion: 2
-        x: 3044
+        x: 2974
         y: 0
-        width: 713
+        width: 730
         height: 940
       alignment: 0
       pivot: {x: 0.5, y: 0.5}

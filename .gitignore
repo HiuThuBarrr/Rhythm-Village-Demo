@@ -140,6 +140,3 @@ crashlytics-build.properties
 #nhay nhot
 /Assets/DanceTest/
 /Assets/DanceTest.meta
-
-# File map vuot gioi han 100MB cua GitHub (tai rieng theo HUONG_DAN_TAI_MAP.txt)
-Assets/Resources/Models/Map_Island_NoNPC.fbx

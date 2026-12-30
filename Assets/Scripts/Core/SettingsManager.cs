@@ -18,7 +18,12 @@ public static class SettingsManager
     public static void LoadSettings()
     {
         if (File.Exists(FilePath))
-            _current = JsonUtility.FromJson<SettingsData>(File.ReadAllText(FilePath));
+        {
+            string json = File.ReadAllText(FilePath);
+            _current = JsonUtility.FromJson<SettingsData>(json) ?? new SettingsData();
+            if (!json.Contains("\"keyVolume\"")) _current.keyVolume = _current.sfxVolume;
+            _current.keyVolume = Mathf.Clamp01(_current.keyVolume);
+        }
         else
             _current = new SettingsData();
 

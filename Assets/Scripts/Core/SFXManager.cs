@@ -37,19 +37,20 @@ public class SFXManager : MonoBehaviour
         sfxSource.loop = false;
     }
 
-    private void Play(AudioClip clip, float volumeScale = 1f)
+    private void Play(AudioClip clip, bool key = false)
     {
         if (clip == null || sfxSource == null) return;
-        float vol = Mathf.Clamp01(SettingsManager.Current.sfxVolume) * volumeScale;
+        var settings = SettingsManager.Current;
+        float vol = Mathf.Clamp01(key ? settings.keyVolume : settings.sfxVolume);
         if (vol <= 0.001f) return;
         sfxSource.PlayOneShot(clip, vol);
     }
 
     public void PlayClick() => Play(sfxClick);
-    public void PlayPerfect() => Play(sfxPerfect);
-    public void PlayGood() => Play(sfxGood);
-    public void PlayMiss() => Play(sfxMiss);
-    public void PlayTrap() => Play(sfxTrap);
+    public void PlayPerfect() => Play(sfxPerfect, true);
+    public void PlayGood() => Play(sfxGood, true);
+    public void PlayMiss() => Play(sfxMiss, true);
+    public void PlayTrap() => Play(sfxTrap, true);
     public void PlayFever() => Play(sfxFever);
     public void PlayStagePass() => Play(sfxStagePass);
     public void PlayStageFail() => Play(sfxStageFail);

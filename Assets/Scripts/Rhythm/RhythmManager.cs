@@ -48,13 +48,14 @@ public class RhythmManager : MonoBehaviour
     [Header("Tham Chiếu UI Phải (Avatar & Thoại Đối Thủ)")]
     public Image imgOpponentAvatar;
     public TextMeshProUGUI txtOpponentDialogue;
-    [Header("Biểu Cảm Đối Thủ (0 = trái cùng ... 4 = phải cùng)")]
-    [SerializeField] private bool tintAvatarWithEventColor = false;
-    [SerializeField] private int feverExpression = 4;
-    [SerializeField] private int trapExpression = 2;
-
+    // Sprite Editor order, left to right. The same five poses are used by all six NPCs.
+    private enum Pose { Neutral = 0, Laugh = 1, Smirk = 2, Surprised = 3, Gentle = 4 }
     private Sprite[] opponentSprites = new Sprite[0];
-    private int currentEventExpression = 0;
+    private RhythmDialogue dialogue;
+    private string sectionLine = "";
+    private int perfectStreak, missStreak;
+    private float reactionUntil;
+    private bool reacting;
 
     [Header("Kết Nối Màn Hình Kết Quả")]
     public ResultController resultController;
@@ -73,6 +74,15 @@ public class RhythmManager : MonoBehaviour
     private bool isPlaying = false;
     private bool isFinished = false;
 
+    public bool Paused => isPaused;
+    public bool Finished => isFinished;
+    public int Points => score;
+    public int Chain => combo;
+    public float Charge => feverCharge;
+    public bool Fever => isFeverActive;
+    public float Elapsed => Mathf.Max(0,(float)((isPaused ? pausedAtDsp : AudioSettings.dspTime)-dspStartTime));
+    public float JudgeAt {get;private set;} = -5;
+    public string Verdict {get;private set;} = "";
     private int score = 0;
     private int combo = 0;
     private int maxCombo = 0;
@@ -116,9 +126,13 @@ public class RhythmManager : MonoBehaviour
     {
         SongData songData = GameDatabase.GetSong(GameSession.SelectedSongId);
         NPCData npcData = GameDatabase.GetNPC(GameSession.SelectedNpcId);
-        string chartToLoad = !string.IsNullOrEmpty(GameSession.SelectedChartPath)
-            ? GameSession.SelectedChartPath
-            : songData?.chartPathNormal;
+        string chartToLoad = GameSession.SelectedChartPath;
+        if (songData != null && (string.IsNullOrEmpty(chartToLoad) ||
+            (chartToLoad != songData.chartPathNormal && chartToLoad != songData.chartPathHard)))
+        {
+            chartToLoad = GameSession.IsHardMode && !string.IsNullOrEmpty(songData.chartPathHard)
+                ? songData.chartPathHard : songData.chartPathNormal;
+        }
 
         TextAsset chartAsset = !string.IsNullOrEmpty(chartToLoad) ? Resources.Load<TextAsset>(chartToLoad) : null;
         if (chartAsset != null)
@@ -134,7 +148,11 @@ public class RhythmManager : MonoBehaviour
         if (songData != null && !string.IsNullOrEmpty(songData.audioPath))
         {
             AudioClip clip = Resources.Load<AudioClip>(songData.audioPath);
-            if (clip != null) musicSource.clip = clip;
+            if (clip != null)
+            {
+                musicSource.clip = clip;
+                if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
+            }
         }
 
         if (musicSource != null)
@@ -143,6 +161,8 @@ public class RhythmManager : MonoBehaviour
             musicSource.volume = SettingsManager.Current.musicVolume;
         }
         // 3. Nạp dải 5 biểu cảm của NPC (sắp xếp trái -> phải theo rect.x)
+        dialogue = npcData?.rhythmDialogue;
+        if (txtOpponentDialogue != null) txtOpponentDialogue.text = "";
         opponentSprites = npcData != null ? LoadSortedAvatarSprites(npcData.avatar) : new Sprite[0];
         if (imgOpponentAvatar != null)
         {
@@ -150,7 +170,6 @@ public class RhythmManager : MonoBehaviour
             {
                 imgOpponentAvatar.enabled = true;
                 imgOpponentAvatar.preserveAspect = true;
-                currentEventExpression = 0;
                 SetOpponentExpression(0);
             }
             else
@@ -186,11 +205,11 @@ public class RhythmManager : MonoBehaviour
         float songTime = (float)(AudioSettings.dspTime - dspStartTime) - offsetSeconds;
 
         UpdateFeverTimer(Time.deltaTime);
-        HandleInput(songTime);
-        UpdateOpponentEvents(songTime);
         SpawnUpcomingNotes(songTime);
+        HandleInput(songTime);
         UpdateHeldNotes(songTime);
         UpdateActiveNotes(songTime);
+        UpdateOpponentEvents(songTime);
         CheckSongFinished(songTime);
 
 #if UNITY_EDITOR
@@ -216,6 +235,7 @@ public class RhythmManager : MonoBehaviour
     {
         if (isPaused || isFinished) return;
 
+        edges.Clear();
         isPaused = true;
         pausedAtDsp = AudioSettings.dspTime;
         pausedDuringLeadIn = pausedAtDsp < dspStartTime;
@@ -247,12 +267,13 @@ public class RhythmManager : MonoBehaviour
                 musicSource.UnPause();
         }
 
+        for(int i=0;i<4;i++)laneHeld[i]=laneActions[i].IsPressed();
         isPaused = false;
         if (panelPause != null) panelPause.SetActive(false);
         SFXManager.Instance?.PlayClick();
     }
 
-    private void OnPauseRestartClicked()
+    public void OnPauseRestartClicked()
     {
         SFXManager.Instance?.PlayClick();
         if (musicSource != null) musicSource.Stop();
@@ -262,7 +283,7 @@ public class RhythmManager : MonoBehaviour
         SceneManager.LoadScene("RhythmScene");
     }
 
-    private void OnPauseExitVillageClicked()
+    public void OnPauseExitVillageClicked()
     {
         SFXManager.Instance?.PlayClick();
         if (musicSource != null) musicSource.Stop();
@@ -273,28 +294,46 @@ public class RhythmManager : MonoBehaviour
     }
     #endregion
 
+    // Input System timestamps are in the realtime clock domain. Convert once per
+    // update to song time so a long frame does not shift a press or a hold release.
+    readonly InputAction[] laneActions = new InputAction[4];
+    readonly Queue<(int lane, bool down, double time)> edges = new(16);
+    readonly bool[] laneHeld = new bool[4];
+    void OnEnable()
+    {
+        for (int i=0; i<4; i++)
+        {
+            int lane=i;
+            var key = new InputAction("Lane"+i, InputActionType.Button, "<Keyboard>/"+ "dfjk"[i]);
+            laneActions[i]=key;
+            key.performed += ctx => Capture(lane, true, ctx.time);
+            key.canceled += ctx => Capture(lane, false, ctx.time);
+            key.Enable();
+        }
+    }
+    void OnDisable()
+    {
+        foreach (var action in laneActions) action?.Dispose();
+        edges.Clear();
+        System.Array.Clear(laneHeld,0,4);
+    }
+    void Capture(int lane,bool down,double time)
+    {
+        if (isPlaying && !isPaused && !isFinished) edges.Enqueue((lane,down,time));
+    }
     private void HandleInput(float songTime)
     {
-        if (Keyboard.current == null) return;
-
-        if (Keyboard.current.dKey.wasPressedThisFrame) OnLanePressed(0, songTime);
-        if (Keyboard.current.fKey.wasPressedThisFrame) OnLanePressed(1, songTime);
-        if (Keyboard.current.jKey.wasPressedThisFrame) OnLanePressed(2, songTime);
-        if (Keyboard.current.kKey.wasPressedThisFrame) OnLanePressed(3, songTime);
-    }
-
-    private bool IsLaneKeyHeld(int lane)
-    {
-        if (Keyboard.current == null) return false;
-        return lane switch
+        double now = Time.realtimeSinceStartupAsDouble;
+        while (edges.Count>0)
         {
-            0 => Keyboard.current.dKey.isPressed,
-            1 => Keyboard.current.fKey.isPressed,
-            2 => Keyboard.current.jKey.isPressed,
-            3 => Keyboard.current.kKey.isPressed,
-            _ => false
-        };
+            var edge=edges.Dequeue();
+            float at=songTime-Mathf.Max(0,(float)(now-edge.time));
+            laneHeld[edge.lane]=edge.down;
+            UpdateHeldNotes(at);
+            if (edge.down && !holdingNotes[edge.lane]) OnLanePressed(edge.lane,at);
+        }
     }
+    private bool IsLaneKeyHeld(int lane) => laneHeld[lane];
 
     private void OnLanePressed(int lane, float songTime)
     {
@@ -313,6 +352,7 @@ public class RhythmManager : MonoBehaviour
         }
 
         if (closestNote == null || minDiff > missWindow) return;
+        if(closestNote.noteType!=2 && minDiff<=goodWindow)RVInterface.Burst(lane,minDiff<=perfectWindow);
 
         // 1. Nốt bẫy (Trap)
         if (closestNote.noteType == 2)
@@ -322,6 +362,7 @@ public class RhythmManager : MonoBehaviour
             missCount++;
             AddFeverCharge(-30f);
             if (isFeverActive) EndFever();
+            RecordMistake(true);
 
             SFXManager.Instance?.PlayTrap();
             UpdateStatsUI();
@@ -343,13 +384,13 @@ public class RhythmManager : MonoBehaviour
                 {
                     perfectCount++;
                     SFXManager.Instance?.PlayPerfect();
-                    RegisterHit(150, 8f, "HOLD PERFECT!", new Color(1f, 0.85f, 0.2f));
+                    RegisterHit(150, 8f, "HOLD PERFECT!", new Color(1f, 0.85f, 0.2f), perfectHead: true);
                 }
                 else
                 {
                     goodCount++;
                     SFXManager.Instance?.PlayGood();
-                    RegisterHit(80, 4f, "HOLD GOOD", new Color(0.3f, 0.9f, 0.4f));
+                    RegisterHit(80, 4f, "HOLD GOOD", new Color(0.3f, 0.9f, 0.4f), perfectHead: false);
                 }
             }
             else
@@ -366,13 +407,13 @@ public class RhythmManager : MonoBehaviour
         {
             perfectCount++;
             SFXManager.Instance?.PlayPerfect();
-            RegisterHit(300, 10f, "PERFECT!", new Color(1f, 0.85f, 0.2f));
+            RegisterHit(300, 10f, "PERFECT!", new Color(1f, 0.85f, 0.2f), perfectHead: true);
         }
         else if (minDiff <= goodWindow)
         {
             goodCount++;
             SFXManager.Instance?.PlayGood();
-            RegisterHit(150, 5f, "GOOD", new Color(0.3f, 0.9f, 0.4f));
+            RegisterHit(150, 5f, "GOOD", new Color(0.3f, 0.9f, 0.4f), perfectHead: false);
         }
         else
         {
@@ -394,6 +435,7 @@ public class RhythmManager : MonoBehaviour
 
             if (songTime >= endTime)
             {
+                RVInterface.Burst(lane,true);
                 SFXManager.Instance?.PlayPerfect();
                 RegisterHit(250, 10f, "HOLD XONG!", new Color(1f, 0.9f, 0.3f));
                 activeNotes.Remove(held);
@@ -502,7 +544,7 @@ public class RhythmManager : MonoBehaviour
             txtFeverStatus.text = isFeverActive ? "FEVER x2 ĐIỂM!" : $"FEVER {Mathf.RoundToInt(feverCharge)}%";
     }
 
-    private void RegisterHit(int basePoints, float feverGain, string label, Color color)
+    private void RegisterHit(int basePoints, float feverGain, string label, Color color, bool? perfectHead = null)
     {
         combo++;
         if (combo > maxCombo) maxCombo = combo;
@@ -510,7 +552,15 @@ public class RhythmManager : MonoBehaviour
         int multiplier = isFeverActive ? 2 : 1;
         score += (basePoints + combo * 10) * multiplier;
 
+        bool wasFever = isFeverActive;
         AddFeverCharge(feverGain);
+        missStreak = 0;
+        // Count heads only. A successful hold release is not a second Perfect.
+        if (perfectHead.HasValue) perfectStreak = perfectHead.Value ? perfectStreak + 1 : 0;
+        if (!wasFever && isFeverActive)
+            React(Pose.Surprised, dialogue?.fever);
+        else if (!isFeverActive && perfectHead == true && perfectStreak == 5)
+            React(Pose.Laugh, dialogue?.perfect);
         UpdateStatsUI();
         ShowJudgment(isFeverActive ? $"{label} (x2)" : label, color);
     }
@@ -520,6 +570,7 @@ public class RhythmManager : MonoBehaviour
         missCount++;
         combo = 0;
         AddFeverCharge(-15f);
+        RecordMistake(false);
         SFXManager.Instance?.PlayMiss();
         UpdateStatsUI();
         ShowJudgment(customLabel, new Color(1f, 0.3f, 0.3f));
@@ -533,34 +584,53 @@ public class RhythmManager : MonoBehaviour
     }
     #endregion
 
+    private void RecordMistake(bool trap)
+    {
+        perfectStreak = 0;
+        missStreak++;
+        if (trap || missStreak >= 3)
+            React(Pose.Smirk, trap ? dialogue?.trap : dialogue?.miss);
+    }
+
+    private void React(Pose pose, string text)
+    {
+        reacting = true;
+        reactionUntil = Elapsed + 2.2f;
+        SetOpponentExpression((int)pose);
+        if (txtOpponentDialogue != null)
+            txtOpponentDialogue.text = string.IsNullOrWhiteSpace(text) ? sectionLine : text;
+    }
+
     private void UpdateOpponentEvents(float songTime)
     {
-        if (currentChart?.opponentEvents == null) return;
-
-        while (nextEventIndex < currentChart.opponentEvents.Count &&
-               currentChart.opponentEvents[nextEventIndex].time <= songTime)
+        // Keep chart timing, but never let a timed line interrupt a live reaction.
+        var events = currentChart?.opponentEvents;
+        bool changed = false;
+        while (events != null && nextEventIndex < events.Count && events[nextEventIndex].time <= songTime)
         {
-            OpponentEventData ev = currentChart.opponentEvents[nextEventIndex];
-
-            int exprIndex = ev.expression >= 0
-                ? ev.expression
-                : MapColorHexToExpression(ev.colorHex, nextEventIndex);
-
-            currentEventExpression = exprIndex;
-            SetOpponentExpression(exprIndex);
-
-            if (tintAvatarWithEventColor && imgOpponentAvatar != null && ColorUtility.TryParseHtmlString(ev.colorHex, out Color parsedColor))
-                imgOpponentAvatar.color = parsedColor;
-
-            if (txtOpponentDialogue != null && !string.IsNullOrEmpty(ev.dialogue))
-                txtOpponentDialogue.text = ev.dialogue;
-
+            var ev = events[nextEventIndex];
+            var lines = dialogue?.sections;
+            string line = lines != null && nextEventIndex < lines.Length ? lines[nextEventIndex] : null;
+            sectionLine = string.IsNullOrWhiteSpace(line) ? ev.dialogue ?? "" : line;
             nextEventIndex++;
+            changed = true;
+        }
+        if (reacting && Elapsed < reactionUntil) return;
+        if (reacting || changed || wasShowingFever != isFeverActive)
+        {
+            reacting = false;
+            wasShowingFever = isFeverActive;
+            SetOpponentExpression((int)(isFeverActive ? Pose.Surprised : Pose.Neutral));
+            if (txtOpponentDialogue != null) txtOpponentDialogue.text = sectionLine;
         }
     }
 
+    private bool wasShowingFever;
+
     private void ShowJudgment(string text, Color color)
     {
+        JudgeAt = Time.unscaledTime;
+        Verdict = text;
         if (txtJudgment == null) return;
         txtJudgment.text = text;
         txtJudgment.color = color;
@@ -630,20 +700,5 @@ public class RhythmManager : MonoBehaviour
         int safeIdx = Mathf.Clamp(index, 0, opponentSprites.Length - 1);
         imgOpponentAvatar.sprite = opponentSprites[safeIdx];
         imgOpponentAvatar.color = Color.white;
-    }
-
-    private int MapColorHexToExpression(string colorHex, int fallbackOrder)
-    {
-        if (!string.IsNullOrEmpty(colorHex))
-        {
-            switch (colorHex.Trim().ToUpperInvariant())
-            {
-                case "#4EA8DE": return 0; // Mở đầu
-                case "#FFCA3A": return 1; // Bắt đầu nóng lên
-                case "#FF595E": return 2; // Cao trào
-                case "#8AC926": return 3; // Đoạn kết
-            }
-        }
-        return fallbackOrder % Mathf.Max(1, opponentSprites.Length);
     }
 }
